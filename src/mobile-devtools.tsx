@@ -6,16 +6,10 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
-  type ReactElement,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { copyToClipboard } from './clipboard';
-import { getMessages, type MobileDevtoolsLocale } from './i18n';
-import { ICON_MAP, type MobileDevtoolsIconName } from './icons';
 import { buildCleanUrl, isTriggeredBySearch } from './url';
-
-export type { MobileDevtoolsLocale } from './i18n';
-export type { MobileDevtoolsIconName } from './icons';
 
 /**
  * 面板里的一个操作项。
@@ -34,10 +28,10 @@ export interface MobileDevtoolsItem {
    */
   description?: string;
   /**
-   * 左侧图标：内置图标名，或自定义 React 元素；默认使用内置的 tool 图标
-   * @default 'tool'
+   * 左侧图标，直接写 emoji
+   * @default '🔧'
    */
-  icon?: MobileDevtoolsIconName | ReactElement;
+  icon?: string;
   /**
    * 是否用危险色（红色）高亮
    * @default false
@@ -75,11 +69,6 @@ export interface MobileDevtoolsProps {
    */
   storageKey?: string;
   /**
-   * 面板文案语言
-   * @default 'zh-CN'
-   */
-  locale?: MobileDevtoolsLocale;
-  /**
    * 自定义面板操作项；传入后完全替换内置的“复制 URL / 复制干净链接 / 刷新页面”三项
    */
   items?: MobileDevtoolsItem[];
@@ -109,7 +98,7 @@ export interface MobileDevtoolsProps {
    */
   lockScroll?: boolean;
   /**
-   * 是否允许在面板把手上向下拖动关闭；面板总是可以用遮罩、关闭按钮与 ESC 关闭
+   * 是否允许在面板把手上向下拖动关闭
    * @default true
    */
   draggable?: boolean;
@@ -137,6 +126,28 @@ export interface MobileDevtoolsProps {
 
 const CLASS_NAME = 'react-mobile-devtools';
 
+/** 图标就是 emoji，不引第三方图标库 */
+const ICON = {
+  fab: '🐛',
+  copy: '📋',
+  link: '🔗',
+  refresh: '🔄',
+  tool: '🔧',
+  close: '✕',
+};
+
+const TEXT = {
+  fab: '打开调试工具',
+  close: '关闭调试工具',
+  copyUrl: { label: '复制当前页面 URL', description: '含 hash 全部参数' },
+  copyClean: { label: '复制干净链接', description: (param: string) => `去掉 ${param}，对外分享用` },
+  reload: { label: '刷新页面', description: '清空内存态重新挂载' },
+  hide: '隐藏入口',
+  hideHint: (param: string) => `刷新或重新带 ${param} 参数即恢复`,
+  copied: '已复制到剪贴板',
+  copyFailed: '复制失败，请手动复制',
+};
+
 /** 面板退场动画结束后再清掉拖拽留下的内联位移 */
 const CLEAR_TRANSFORM_DELAY = 700;
 /** 提示条淡出后再卸载 */
@@ -149,7 +160,6 @@ export const MobileDevtools = ({
   enabled,
   triggerParam = 'devtools',
   storageKey = 'devtools',
-  locale = 'zh-CN',
   items,
   showStorageKey = true,
   defaultOpen = false,
@@ -163,7 +173,6 @@ export const MobileDevtools = ({
   className,
   style,
 }: MobileDevtoolsProps) => {
-  const messages = useMemo(() => getMessages(locale), [locale]);
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -258,44 +267,44 @@ export const MobileDevtools = ({
 
   const handleCopy = useCallback(
     async (text: string) => {
+      // http://localhost 等非安全上下文里 navigator.clipboard 不存在，需要兜底
       const ok = await copyToClipboard(text);
-      showToast(ok ? messages.copySuccess : messages.copyFailed);
+      showToast(ok ? TEXT.copied : TEXT.copyFailed);
       if (ok) onCopy?.(text);
     },
-    [messages, onCopy, showToast],
+    [onCopy, showToast],
   );
 
-  // http://localhost 等非安全上下文里 navigator.clipboard 不存在，需要兜底
   const builtinItems = useMemo<MobileDevtoolsItem[]>(
     () => [
       {
         id: 'copy-url',
-        label: messages.copyUrl.label,
-        description: messages.copyUrl.description,
-        icon: 'copy',
+        label: TEXT.copyUrl.label,
+        description: TEXT.copyUrl.description,
+        icon: ICON.copy,
         closeOnClick: false,
         onClick: () => handleCopy(window.location.href),
       },
       {
         id: 'copy-clean-url',
-        label: messages.copyClean.label,
-        description: messages.copyClean.description(triggerParam),
-        icon: 'link',
+        label: TEXT.copyClean.label,
+        description: TEXT.copyClean.description(triggerParam),
+        icon: ICON.link,
         closeOnClick: false,
         onClick: () => handleCopy(buildCleanUrl(window.location.href, triggerParam)),
       },
       {
         id: 'reload',
-        label: messages.reload.label,
-        description: messages.reload.description,
-        icon: 'refresh',
+        label: TEXT.reload.label,
+        description: TEXT.reload.description,
+        icon: ICON.refresh,
         onClick: () => {
           setOpen(false);
           (reload ?? defaultReload)();
         },
       },
     ],
-    [handleCopy, messages, reload, triggerParam],
+    [handleCopy, reload, triggerParam],
   );
 
   const resolvedItems = items ?? builtinItems;
@@ -396,12 +405,12 @@ export const MobileDevtools = ({
       <button
         type="button"
         className={`${CLASS_NAME}__fab`}
-        aria-label={messages.fabLabel}
+        aria-label={TEXT.fab}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <ICON_MAP.bug />
+        {ICON.fab}
       </button>
 
       <div className={`${CLASS_NAME}__backdrop`} aria-hidden="true" onClick={() => setOpen(false)} />
@@ -432,51 +441,40 @@ export const MobileDevtools = ({
           <button
             type="button"
             className={`${CLASS_NAME}__close`}
-            aria-label={messages.closeLabel}
+            aria-label={TEXT.close}
             onClick={() => setOpen(false)}
           >
-            <ICON_MAP.close />
+            {ICON.close}
           </button>
         </header>
 
         <div className={`${CLASS_NAME}__list`}>
-          {resolvedItems.map((item, index) => {
-            const Icon =
-              item.icon == null
-                ? ICON_MAP.tool
-                : typeof item.icon === 'string'
-                  ? (ICON_MAP[item.icon] ?? ICON_MAP.tool)
-                  : null;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={[
-                  `${CLASS_NAME}__item`,
-                  item.danger ? `${CLASS_NAME}__item--danger` : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                style={{ '--rmd-index': index } as CSSProperties}
-                onClick={() => void handleItemClick(item)}
-              >
-                <span className={`${CLASS_NAME}__item-icon`}>{Icon ? <Icon /> : item.icon}</span>
-                <span className={`${CLASS_NAME}__item-content`}>
-                  <span className={`${CLASS_NAME}__item-label`}>{item.label}</span>
-                  {item.description && (
-                    <span className={`${CLASS_NAME}__item-desc`}>{item.description}</span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
+          {resolvedItems.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              className={[`${CLASS_NAME}__item`, item.danger ? `${CLASS_NAME}__item--danger` : '']
+                .filter(Boolean)
+                .join(' ')}
+              style={{ '--rmd-index': index } as CSSProperties}
+              onClick={() => void handleItemClick(item)}
+            >
+              <span className={`${CLASS_NAME}__item-icon`}>{item.icon ?? ICON.tool}</span>
+              <span className={`${CLASS_NAME}__item-content`}>
+                <span className={`${CLASS_NAME}__item-label`}>{item.label}</span>
+                {item.description && (
+                  <span className={`${CLASS_NAME}__item-desc`}>{item.description}</span>
+                )}
+              </span>
+            </button>
+          ))}
         </div>
 
         <footer className={`${CLASS_NAME}__footer`}>
           <button type="button" className={`${CLASS_NAME}__hide`} onClick={handleHide}>
-            {messages.hide.label}
+            {TEXT.hide}
           </button>
-          <span className={`${CLASS_NAME}__hint`}>{messages.hide.hint(triggerParam)}</span>
+          <span className={`${CLASS_NAME}__hint`}>{TEXT.hideHint(triggerParam)}</span>
         </footer>
       </section>
 

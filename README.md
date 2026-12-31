@@ -9,7 +9,7 @@ Mobile React debug sheet with copy-link, hard reload, and entry toggle.
 - **刷新页面**：`location.reload()` 清掉页面内存态重新挂载
 - **隐藏入口**：移除 `localStorage` 标记并收起入口，刷新或重新带参数即恢复
 
-入口由 URL 参数与 `localStorage` 控制，接入方不需要改路由；面板用 Portal 渲染到 `body`，不受父级 `transform` 与堆叠上下文影响；文案内置中英文，样式全部走 CSS 变量。
+入口由 URL 参数与 `localStorage` 控制，接入方不需要改路由；面板用 Portal 渲染到 `body`，不受父级 `transform` 与堆叠上下文影响；图标就是 emoji，文案内置中文，样式全部走 CSS 变量。
 
 文档站：<https://afeiship.github.io/react-mobile-devtools/>
 
@@ -55,7 +55,6 @@ export default function App() {
 | `enabled` | `boolean` | — | 强制指定入口是否可见；不传则自动判断 |
 | `triggerParam` | `string` | `'devtools'` | 触发入口的 URL 参数名 |
 | `storageKey` | `string` | `'devtools'` | `localStorage` 存储键，头部徽标同步显示 |
-| `locale` | `'zh-CN' \| 'en-US'` | `'zh-CN'` | 内置文案语言 |
 | `items` | `MobileDevtoolsItem[]` | 内置三项 | 传入后整体替换内置操作 |
 | `showStorageKey` | `boolean` | `true` | 是否显示头部 `localStorage.xxx` 徽标 |
 | `draggable` | `boolean` | `true` | 面板顶部把手是否可下拉关闭 |
@@ -68,7 +67,7 @@ export default function App() {
 | `reload` | `() => void` | `location.reload()` | 自定义刷新行为 |
 | `className` / `style` | — | — | 透传到根节点 |
 
-`items` 每一项支持 `id`、`label`、`description`、`icon`（内置名或 React 元素）、`danger`、`closeOnClick`、`onClick`（可为异步）。完整说明与可交互示例见文档站。
+`items` 每一项支持 `id`、`label`、`description`、`icon`（直接写 emoji）、`danger`、`closeOnClick`、`onClick`（可为异步）。完整说明与可交互示例见文档站。
 
 ## 样式变量
 
@@ -76,7 +75,7 @@ export default function App() {
 
 ```css
 .react-mobile-devtools {
-  --rmd-sheet-bg: #13171f;
+  --rmd-sheet-bg: #12161f;
   --rmd-accent: #8db0ff;
   --rmd-fab-bg: #2b3240;
   --rmd-fab-bottom: 28px;
@@ -84,7 +83,7 @@ export default function App() {
 }
 ```
 
-动效也是变量：`--rmd-ease-spring`（默认带轻微回弹的弹簧曲线）、`--rmd-sheet-duration`（面板进出时长）、`--rmd-stagger` / `--rmd-stagger-base`（列表逐条入场的错峰间隔与起始延迟）。完整变量表（底色、边框、文字、图标、几何、安全区偏移、圆角、最大宽度等）见文档站「样式」一节。
+动效也是变量：`--rmd-ease-spring`（默认带轻微回弹的弹簧曲线）、`--rmd-sheet-duration`（面板进出时长）、`--rmd-stagger` / `--rmd-stagger-base`（列表逐条入场的错峰间隔与起始延迟）。完整变量表只有 17 个（底色、边框、文字、悬浮入口、几何、动效），见文档站「样式」一节。
 
 ## 本地开发
 
@@ -104,9 +103,7 @@ pnpm docs:preview # 本地预览 doc_build/
 
 ```text
 ├── src/
-│   ├── mobile-devtools.tsx      组件本体 + props / item 类型
-│   ├── icons.tsx                内置 SVG 图标
-│   ├── i18n.ts                  中英文案
+│   ├── mobile-devtools.tsx      组件本体 + props / item 类型（含 emoji 图标与中文文案）
 │   ├── url.ts                   触发参数判断与干净链接生成
 │   ├── clipboard.ts             剪贴板复制与降级
 │   ├── style.css                组件样式（独立产物）

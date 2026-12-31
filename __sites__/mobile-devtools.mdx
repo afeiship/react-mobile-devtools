@@ -26,7 +26,7 @@ export default () => (
 
 ### 自定义操作项
 
-传 `items` 会整体替换内置的三项操作。`onClick` 支持异步，默认点完自动关闭面板；复制类操作可设 `closeOnClick: false` 保留面板。`danger: true` 用红色高亮，`icon` 可用内置图标名或自己的 React 元素。
+传 `items` 会整体替换内置的三项操作。`onClick` 支持异步，默认点完自动关闭面板；复制类操作可设 `closeOnClick: false` 保留面板。`danger: true` 用红色高亮，`icon` 直接写一个 emoji 就行（默认 🔧）。
 
 ```jsx preview
 import { MobileDevtools } from '@jswork/react-mobile-devtools';
@@ -47,7 +47,7 @@ export default () => (
           id: 'token',
           label: '复制登录 Token',
           description: '写入剪贴板后保持面板打开',
-          icon: 'copy',
+          icon: '📋',
           closeOnClick: false,
           onClick: async () => {
             await navigator.clipboard?.writeText('demo-token').catch(() => {});
@@ -57,7 +57,7 @@ export default () => (
           id: 'danger',
           label: '危险操作',
           description: 'danger 用红色高亮，点完自动关闭',
-          icon: 'hide',
+          icon: '🙈',
           danger: true,
           onClick: () => {},
         },
@@ -67,30 +67,12 @@ export default () => (
 );
 ```
 
-### 英文文案
-
-`locale="en-US"` 切换面板内全部文案，包括悬浮按钮的无障碍标签与复制提示。
-
-```jsx preview
-import { MobileDevtools } from '@jswork/react-mobile-devtools';
-
-export default () => (
-  <div className="relative mx-auto h-[560px] w-[360px] max-w-full overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#f1f4fb_0%,#e6ebf6_100%)] [transform:translateZ(0)]">
-    <div className="px-5 py-[22px] text-[13px] leading-[1.8] text-[#4b5567]">
-      <strong className="block text-base text-[#1f2430]">English</strong>
-      All built-in labels, hints and toasts switch to English.
-    </div>
-    <MobileDevtools enabled portal={false} lockScroll={false} locale="en-US" storageKey="en" />
-  </div>
-);
-```
-
 ### 自定义存储键与触发参数
 
 同一页面里接了多个调试入口、或想避开业务自己的 `devtools` 键时，改 `triggerParam` 与 `storageKey` 即可，头部徽标会同步显示新的存储键。
 
 ```tsx
-<MobileDevtools triggerParam="debug" storageKey="homework.devtools" locale="en-US" />
+<MobileDevtools triggerParam="debug" storageKey="homework.devtools" />
 ```
 
 ## API
@@ -106,7 +88,7 @@ export default () => (
 | `id` | `string` | — | 唯一标识，同时用作 React key |
 | `label` | `string` | — | 主标题 |
 | `description` | `string` | — | 副标题说明 |
-| `icon` | `'bug' \| 'copy' \| 'link' \| 'refresh' \| 'hide' \| 'tool' \| 'close' \| ReactElement` | `'tool'` | 左侧图标 |
+| `icon` | `string` | `'🔧'` | 左侧图标，直接写 emoji |
 | `danger` | `boolean` | `false` | 是否用危险色高亮 |
 | `closeOnClick` | `boolean` | `true` | 点击后是否自动关闭面板 |
 | `onClick` | `() => void \| Promise<void>` | — | 点击回调 |
@@ -136,32 +118,20 @@ import '@jswork/react-mobile-devtools/style.css';
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `--rmd-z-index` | `1000` | 悬浮入口、遮罩、面板、提示共用的层级（也可用 `zIndex` prop） |
-| `--rmd-sheet-bg` | `#13171f` | 面板渐变底色（起始） |
-| `--rmd-sheet-bg-end` | `#0b0e15` | 面板渐变底色（结束） |
-| `--rmd-surface` | `#191e28` | 操作项卡片渐变（起始） |
-| `--rmd-surface-hover` | `#1f2532` | 操作项 hover 背景 |
-| `--rmd-border` | `#262d3b` | 卡片、分隔线边框 |
-| `--rmd-border-strong` | `#354050` | 关闭按钮等强边框 |
-| `--rmd-icon-bg` | `#222a38` | 操作项图标底色 |
-| `--rmd-icon-color` | `#cfe0ff` | 操作项图标颜色 |
-| `--rmd-handle` | `rgba(255,255,255,.16)` | 顶部把手指示条颜色 |
-| `--rmd-text` | `#f3f6fb` | 面板主文字 |
-| `--rmd-text-muted` | `#8d97aa` | 操作项副标题 |
-| `--rmd-text-faint` | `#6b7488` | 页脚提示、隐藏入口说明 |
+| `--rmd-sheet-bg` | `#12161f` | 面板背景 |
+| `--rmd-surface` | `#1a1f2a` | 操作项卡片背景 |
+| `--rmd-border` | `#2a3242` | 操作项边框 |
+| `--rmd-text` | `#f2f5fa` | 面板主文字 |
+| `--rmd-text-muted` | `#949eae` | 副标题、徽标、页脚提示 |
 | `--rmd-accent` | `#8db0ff` | 链接与焦点描边 |
-| `--rmd-accent-soft` | `#b9c4ff` | 头部存储键徽标文字 |
-| `--rmd-badge-bg` | `rgba(122,162,255,.1)` | 存储键徽标底色 |
-| `--rmd-badge-border` | `rgba(122,162,255,.22)` | 存储键徽标边框 |
-| `--rmd-fab-bg` | `#2b3240` | 悬浮按钮渐变（起始） |
-| `--rmd-fab-bg-end` | `#232935` | 悬浮按钮渐变（结束） |
-| `--rmd-fab-color` | `#dbe6ff` | 悬浮按钮图标颜色 |
+| `--rmd-fab-bg` | `#2b3240` | 悬浮按钮背景 |
 | `--rmd-fab-size` | `54px` | 悬浮按钮直径 |
 | `--rmd-fab-right` | `20px` | 悬浮按钮距右侧（自动叠加安全区） |
 | `--rmd-fab-bottom` | `28px` | 悬浮按钮距底部（自动叠加安全区） |
-| `--rmd-sheet-radius` | `30px` | 面板顶部圆角 |
+| `--rmd-sheet-radius` | `26px` | 面板顶部圆角 |
 | `--rmd-sheet-max-width` | `560px` | 面板最大宽度，平板/桌面上居中 |
 | `--rmd-ease-spring` | `cubic-bezier(.32,.72,0,1)`（支持 `linear()` 时换成阻尼弹簧采样曲线） | 面板进出与列表入场的缓动 |
-| `--rmd-sheet-duration` | `520ms` | 面板进出时长 |
+| `--rmd-sheet-duration` | `480ms` | 面板进出时长 |
 | `--rmd-stagger` | `55ms` | 列表逐条入场的时间间隔 |
 | `--rmd-stagger-base` | `90ms` | 首条入场的起始延迟 |
 

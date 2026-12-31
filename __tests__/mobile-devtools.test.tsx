@@ -173,7 +173,7 @@ test('自定义 items 完全替换内置操作，并支持关闭面板与危险�
           id: 'custom',
           label: '自定义操作',
           description: '点完自动关闭',
-          icon: 'copy',
+          icon: '📋',
           danger: true,
           onClick: () => {
             clicked.push('custom');
@@ -182,7 +182,7 @@ test('自定义 items 完全替换内置操作，并支持关闭面板与危险�
         {
           id: 'keep-open',
           label: '保持打开',
-          icon: 'hide',
+          icon: '🙈',
           closeOnClick: false,
           onClick: () => {
             clicked.push('keep-open');
@@ -208,18 +208,18 @@ test('自定义 items 完全替换内置操作，并支持关闭面板与危险�
   expect(screen.getByRole('dialog')).toBeInTheDocument();
 });
 
-test('英文文案与自定义 triggerParam / storageKey', async () => {
+test('自定义 triggerParam 与 storageKey 生效，图标为 emoji', async () => {
   setUrl('/home?debug=1');
-  render(<MobileDevtools triggerParam="debug" storageKey="my.debug" locale="en-US" />);
+  const { container } = render(
+    <MobileDevtools triggerParam="debug" storageKey="my.debug" portal={false} />,
+  );
 
   expect(window.localStorage.getItem('my.debug')).toBe('1');
-  fireEvent.click(await screen.findByRole('button', { name: 'Open debug tools' }));
+  fireEvent.click(await screen.findByRole('button', { name: '打开调试工具' }));
   expect(screen.getByText('localStorage.my.debug')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /Copy current URL/ })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /Copy clean link/ })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /Reload page/ })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Hide entry' })).toBeInTheDocument();
-  expect(screen.getByText('Reload or add ?debug again to restore')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /复制当前页面 URL/ })).toBeInTheDocument();
+  expect(screen.getByText('去掉 debug，对外分享用')).toBeInTheDocument();
+  expect(container.querySelector('.react-mobile-devtools__item-icon')?.textContent).toBe('📋');
 });
 
 test('关闭按钮、遮罩与 ESC 都能关闭面板', async () => {
