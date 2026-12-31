@@ -113,35 +113,29 @@ isTriggeredBySearch('?devtools=0', 'devtools'); // false
 import '@jswork/react-mobile-devtools/style.css';
 ```
 
-所有外观都由 `.react-mobile-devtools` 上的 CSS 变量控制，覆盖变量即可换肤，不需要写高优先级选择器：
+所有外观都由 `.react-mobile-devtools` 上的 CSS 变量控制，公开的只有 7 个：
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `--rmd-z-index` | `1000` | 悬浮入口、遮罩、面板、提示共用的层级（也可用 `zIndex` prop） |
-| `--rmd-sheet-bg` | `#12161f` | 面板背景 |
-| `--rmd-surface` | `#1a1f2a` | 操作项卡片背景 |
-| `--rmd-border` | `#2a3242` | 操作项边框 |
-| `--rmd-text` | `#f2f5fa` | 面板主文字 |
-| `--rmd-text-muted` | `#949eae` | 副标题、徽标、页脚提示 |
+| `--rmd-bg` | `#12161f` | 面板底色，卡片底色、描边、入口底色都由它和文字色派生 |
+| `--rmd-text` | `#f2f5fa` | 主文字色，同时决定次要文字与描边的透明叠加 |
 | `--rmd-accent` | `#8db0ff` | 链接与焦点描边 |
-| `--rmd-fab-bg` | `#2b3240` | 悬浮按钮背景 |
-| `--rmd-fab-size` | `54px` | 悬浮按钮直径 |
-| `--rmd-fab-right` | `20px` | 悬浮按钮距右侧（自动叠加安全区） |
-| `--rmd-fab-bottom` | `28px` | 悬浮按钮距底部（自动叠加安全区） |
-| `--rmd-sheet-radius` | `26px` | 面板顶部圆角 |
-| `--rmd-sheet-max-width` | `560px` | 面板最大宽度，平板/桌面上居中 |
-| `--rmd-ease-spring` | `cubic-bezier(.32,.72,0,1)`（支持 `linear()` 时换成阻尼弹簧采样曲线） | 面板进出与列表入场的缓动 |
-| `--rmd-sheet-duration` | `480ms` | 面板进出时长 |
-| `--rmd-stagger` | `55ms` | 列表逐条入场的时间间隔 |
-| `--rmd-stagger-base` | `90ms` | 首条入场的起始延迟 |
+| `--rmd-radius` | `26px` | 面板顶部圆角 |
+| `--rmd-fab-bottom` | `28px` | 悬浮入口距底部（自动叠加安全区） |
+| `--rmd-duration` | `480ms` | 面板进出时长；列表逐条入场的错峰也按它换算，不用单独配 |
+
+改三个色值就能换肤，浅色主题也一样成立：
 
 ```css
 .react-mobile-devtools {
-  --rmd-accent: #34d399;
-  --rmd-fab-bg: #065f46;
-  --rmd-fab-bottom: 88px;
+  --rmd-bg: #ffffff;
+  --rmd-text: #111827;
+  --rmd-accent: #2563eb;
 }
 ```
+
+内部还有 4 个派生变量（`--rmd-surface` 卡片底色、`--rmd-muted` 次要文字、`--rmd-line` 描边、`--rmd-ease` 缓动曲线），一般不用动，需要细调时也可以直接覆盖。
 
 ## 行为说明
 

@@ -1,30 +1,22 @@
 /* react-mobile-devtools · 悬浮入口 + 底部调试面板
- * 外观全部走 .react-mobile-devtools 上的 CSS 变量；图标一律是 emoji，不依赖 svg/字体。
+ * 只有 7 个公开变量：z-index / 底色 / 文字色 / 强调色 / 圆角 / 入口距底 / 动效时长。
+ * 卡片底色、次要文字、描边、入口底色都由它们派生（私有变量，一般不用改）。
  */
 .react-mobile-devtools {
   --rmd-z-index: 1000;
-
-  --rmd-sheet-bg: #12161f;
-  --rmd-surface: #1a1f2a;
-  --rmd-border: #2a3242;
+  --rmd-bg: #12161f;
   --rmd-text: #f2f5fa;
-  --rmd-text-muted: #949eae;
   --rmd-accent: #8db0ff;
-
-  --rmd-fab-bg: #2b3240;
-  --rmd-fab-color: #dbe6ff;
-  --rmd-fab-size: 54px;
-  --rmd-fab-right: 20px;
+  --rmd-radius: 26px;
   --rmd-fab-bottom: 28px;
+  --rmd-duration: 480ms;
 
-  --rmd-sheet-radius: 26px;
-  --rmd-sheet-max-width: 560px;
-
-  /* 动效：阻尼弹簧曲线 + 面板时长 + 列表错峰 */
-  --rmd-ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
-  --rmd-sheet-duration: 480ms;
-  --rmd-stagger: 55ms;
-  --rmd-stagger-base: 90ms;
+  /* 以下为私有派生变量 */
+  --rmd-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --rmd-surface: color-mix(in srgb, var(--rmd-text) 6%, var(--rmd-bg));
+  --rmd-muted: color-mix(in srgb, var(--rmd-text) 55%, transparent);
+  --rmd-line: color-mix(in srgb, var(--rmd-text) 9%, transparent);
+  --rmd-fab-bg: color-mix(in srgb, var(--rmd-text) 13%, var(--rmd-bg));
 
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
@@ -35,7 +27,7 @@
 /* 用阻尼振动采样出的 linear() 曲线替代 ease，收尾带轻微回弹（约 1.9% 过冲） */
 @supports (transition-timing-function: linear(0, 1)) {
   .react-mobile-devtools {
-    --rmd-ease-spring: linear(
+    --rmd-ease: linear(
       0, 0.046, 0.154, 0.29, 0.432, 0.564, 0.68, 0.777, 0.853, 0.911, 0.953, 0.982, 1.001, 1.012,
       1.018, 1.02, 1.019, 1.017, 1.015, 1.012, 1.009, 1.007, 1.005, 1.003, 1.002, 1.001, 1, 1, 1,
       1, 1
@@ -46,28 +38,28 @@
 /* ---------- 悬浮入口 ---------- */
 .react-mobile-devtools__fab {
   position: fixed;
-  right: calc(env(safe-area-inset-right, 0px) + var(--rmd-fab-right));
+  right: calc(env(safe-area-inset-right, 0px) + 20px);
   bottom: calc(env(safe-area-inset-bottom, 0px) + var(--rmd-fab-bottom));
   z-index: var(--rmd-z-index);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: var(--rmd-fab-size);
-  height: var(--rmd-fab-size);
+  width: 54px;
+  height: 54px;
   padding: 0;
   margin: 0;
   border: 0;
   border-radius: 50%;
   background: var(--rmd-fab-bg);
-  color: var(--rmd-fab-color);
+  color: var(--rmd-text);
   line-height: 1;
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
   box-shadow: 0 8px 24px rgba(4, 8, 16, 0.35);
   transition:
-    transform 0.26s var(--rmd-ease-spring),
+    transform 0.26s var(--rmd-ease),
     opacity 0.22s ease;
 }
 
@@ -124,30 +116,30 @@
   z-index: var(--rmd-z-index);
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--rmd-sheet-max-width);
+  max-width: 560px;
   max-height: min(86vh, 720px);
   margin: 0 auto;
   padding: 10px calc(env(safe-area-inset-right, 0px) + 18px)
     calc(env(safe-area-inset-bottom, 0px) + 18px) calc(env(safe-area-inset-left, 0px) + 18px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: var(--rmd-sheet-radius) var(--rmd-sheet-radius) 0 0;
-  background: var(--rmd-sheet-bg);
+  border-radius: var(--rmd-radius) var(--rmd-radius) 0 0;
+  background: var(--rmd-bg);
   color: var(--rmd-text);
   box-shadow: 0 -16px 40px rgba(2, 5, 10, 0.45);
   transform: translateY(100%);
   visibility: hidden;
   will-change: transform;
   transition:
-    transform var(--rmd-sheet-duration) var(--rmd-ease-spring),
-    visibility 0s linear var(--rmd-sheet-duration);
+    transform var(--rmd-duration) var(--rmd-ease),
+    visibility 0s linear var(--rmd-duration);
 }
 
 .react-mobile-devtools[data-state='open'] .react-mobile-devtools__sheet {
   transform: translateY(0);
   visibility: visible;
   transition:
-    transform var(--rmd-sheet-duration) var(--rmd-ease-spring),
+    transform var(--rmd-duration) var(--rmd-ease),
     visibility 0s linear 0s;
 }
 
@@ -162,7 +154,7 @@
   height: 4px;
   margin: 0 auto 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--rmd-text) 16%, transparent);
   touch-action: none;
   cursor: grab;
 }
@@ -189,7 +181,7 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: var(--rmd-text-muted);
+  color: var(--rmd-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 9.5px;
   line-height: 1.3;
@@ -210,8 +202,8 @@
   margin: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--rmd-text-muted);
+  background: color-mix(in srgb, var(--rmd-text) 8%, transparent);
+  color: var(--rmd-muted);
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
@@ -220,7 +212,7 @@
   transition:
     color 0.18s ease,
     background-color 0.18s ease,
-    transform 0.2s var(--rmd-ease-spring);
+    transform 0.2s var(--rmd-ease);
 }
 
 .react-mobile-devtools__close:active {
@@ -247,7 +239,7 @@
   width: 100%;
   margin: 0;
   padding: 12px 14px;
-  border: 1px solid var(--rmd-border);
+  border: 1px solid var(--rmd-line);
   border-radius: 14px;
   background: var(--rmd-surface);
   color: inherit;
@@ -261,15 +253,17 @@
   transform: translateY(12px);
   transition:
     opacity 0.3s ease,
-    transform 0.42s var(--rmd-ease-spring),
-    border-color 0.18s ease,
-    background-color 0.18s ease;
+    transform 0.42s var(--rmd-ease),
+    border-color 0.18s ease;
 }
 
+/* 错峰节奏跟着 --rmd-duration 走，不用额外配置 */
 .react-mobile-devtools[data-state='open'] .react-mobile-devtools__item {
   opacity: 1;
   transform: none;
-  transition-delay: calc(var(--rmd-stagger) * var(--rmd-index, 0) + var(--rmd-stagger-base));
+  transition-delay: calc(
+    var(--rmd-duration) * 0.19 + var(--rmd-duration) * 0.11 * var(--rmd-index, 0)
+  );
 }
 
 .react-mobile-devtools__item:active {
@@ -306,7 +300,7 @@
 .react-mobile-devtools__item-desc {
   font-size: 12.5px;
   line-height: 1.4;
-  color: var(--rmd-text-muted);
+  color: var(--rmd-muted);
   word-break: break-word;
 }
 
@@ -321,16 +315,15 @@
 /* 只有真的能 hover 的设备才给悬停态，手机上不留粘住的样式 */
 @media (hover: hover) {
   .react-mobile-devtools__item:hover {
-    border-color: #3b465a;
+    border-color: color-mix(in srgb, var(--rmd-text) 20%, transparent);
   }
 
   .react-mobile-devtools__close:hover {
-    background: rgba(255, 255, 255, 0.12);
     color: var(--rmd-text);
   }
 
   .react-mobile-devtools__hide:hover {
-    color: #a9c4ff;
+    color: color-mix(in srgb, var(--rmd-accent) 75%, var(--rmd-text));
   }
 }
 
@@ -342,7 +335,7 @@
   gap: 4px;
   margin-top: 12px;
   padding: 12px 2px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--rmd-line);
 }
 
 .react-mobile-devtools__hide {
@@ -362,7 +355,7 @@
 }
 
 .react-mobile-devtools__hint {
-  color: var(--rmd-text-muted);
+  color: var(--rmd-muted);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -377,7 +370,7 @@
   padding: 9px 16px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(16, 20, 28, 0.94);
+  background: color-mix(in srgb, var(--rmd-bg) 92%, transparent);
   color: var(--rmd-text);
   font-size: 12.5px;
   line-height: 1.3;
@@ -388,7 +381,7 @@
   transform: translate(-50%, -10px) scale(0.96);
   transition:
     opacity 0.24s ease,
-    transform 0.4s var(--rmd-ease-spring);
+    transform 0.4s var(--rmd-ease);
 }
 
 .react-mobile-devtools__toast--visible {

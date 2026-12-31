@@ -71,19 +71,21 @@ export default function App() {
 
 ## 样式变量
 
-所有外观由 `.react-mobile-devtools` 上的 CSS 变量控制，覆盖变量即可换肤，例如：
+公开变量只有 7 个，改三个色值就能换肤（浅色主题同样成立）：
 
 ```css
 .react-mobile-devtools {
-  --rmd-sheet-bg: #12161f;
-  --rmd-accent: #8db0ff;
-  --rmd-fab-bg: #2b3240;
-  --rmd-fab-bottom: 28px;
-  --rmd-z-index: 1000;
+  --rmd-bg: #12161f;      /* 面板底色，卡片/描边/入口底色由它派生 */
+  --rmd-text: #f2f5fa;    /* 主文字色，次要文字与描边按它做透明叠加 */
+  --rmd-accent: #8db0ff;  /* 链接与焦点描边 */
+  --rmd-radius: 26px;     /* 面板顶部圆角 */
+  --rmd-fab-bottom: 28px; /* 入口距底部，自动叠加安全区 */
+  --rmd-duration: 480ms;  /* 进出时长，列表错峰也按它换算 */
+  --rmd-z-index: 1000;    /* 也可用 zIndex prop */
 }
 ```
 
-动效也是变量：`--rmd-ease-spring`（默认带轻微回弹的弹簧曲线）、`--rmd-sheet-duration`（面板进出时长）、`--rmd-stagger` / `--rmd-stagger-base`（列表逐条入场的错峰间隔与起始延迟）。完整变量表只有 17 个（底色、边框、文字、悬浮入口、几何、动效），见文档站「样式」一节。
+内部 4 个派生变量（`--rmd-surface`、`--rmd-muted`、`--rmd-line`、`--rmd-ease`）一般不用动。完整说明见文档站「样式」一节。
 
 ## 本地开发
 
