@@ -126,15 +126,33 @@ export interface MobileDevtoolsProps {
 
 const CLASS_NAME = 'react-mobile-devtools';
 
-/** 图标就是 emoji，不引第三方图标库 */
+/** 操作项与关闭按钮直接用 emoji，不引第三方图标库 */
 const ICON = {
-  fab: '🐛',
   copy: '📋',
   link: '🔗',
   refresh: '🔄',
   tool: '🔧',
   close: '✕',
 };
+
+/** 悬浮入口的主图标仍用线稿 SVG：emoji 的虫子在这套深色面板里太花 */
+const FabIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.8}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M9 7V6a3 3 0 0 1 6 0v1" />
+    <rect x="7" y="7" width="10" height="12.5" rx="5" />
+    <path d="M12 7v12.5" />
+    <path d="M3.5 11H7M3.5 15H7M17 11h3.5M17 15h3.5M5 19.5l2.3-2M19 19.5l-2.3-2" />
+  </svg>
+);
 
 const TEXT = {
   fab: '打开调试工具',
@@ -410,7 +428,7 @@ export const MobileDevtools = ({
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        {ICON.fab}
+        <FabIcon />
       </button>
 
       <div className={`${CLASS_NAME}__backdrop`} aria-hidden="true" onClick={() => setOpen(false)} />

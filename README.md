@@ -9,7 +9,7 @@ Mobile React debug sheet with copy-link, hard reload, and entry toggle.
 - **刷新页面**：`location.reload()` 清掉页面内存态重新挂载
 - **隐藏入口**：移除 `localStorage` 标记并收起入口，刷新或重新带参数即恢复
 
-入口由 URL 参数与 `localStorage` 控制，接入方不需要改路由；面板用 Portal 渲染到 `body`，不受父级 `transform` 与堆叠上下文影响；图标就是 emoji，文案内置中文，样式全部走 CSS 变量。
+入口由 URL 参数与 `localStorage` 控制，接入方不需要改路由；面板用 Portal 渲染到 `body`，不受父级 `transform` 与堆叠上下文影响；操作项图标直接写 emoji（悬浮入口仍用内置线稿 SVG），文案内置中文，样式全部走 CSS 变量。
 
 文档站：<https://afeiship.github.io/react-mobile-devtools/>
 
@@ -103,7 +103,7 @@ pnpm docs:preview # 本地预览 doc_build/
 
 ```text
 ├── src/
-│   ├── mobile-devtools.tsx      组件本体 + props / item 类型（含 emoji 图标与中文文案）
+│   ├── mobile-devtools.tsx      组件本体 + props / item 类型（含图标与中文文案）
 │   ├── url.ts                   触发参数判断与干净链接生成
 │   ├── clipboard.ts             剪贴板复制与降级
 │   ├── style.css                组件样式（独立产物）

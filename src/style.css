@@ -12,6 +12,7 @@
   --rmd-accent: #8db0ff;
 
   --rmd-fab-bg: #2b3240;
+  --rmd-fab-color: #dbe6ff;
   --rmd-fab-size: 54px;
   --rmd-fab-right: 20px;
   --rmd-fab-bottom: 28px;
@@ -59,7 +60,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--rmd-fab-bg);
-  font-size: 22px;
+  color: var(--rmd-fab-color);
   line-height: 1;
   cursor: pointer;
   -webkit-appearance: none;
@@ -68,6 +69,11 @@
   transition:
     transform 0.26s var(--rmd-ease-spring),
     opacity 0.22s ease;
+}
+
+.react-mobile-devtools__fab svg {
+  width: 24px;
+  height: 24px;
 }
 
 .react-mobile-devtools__fab:active {
