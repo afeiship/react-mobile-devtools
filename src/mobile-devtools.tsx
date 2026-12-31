@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
   type ReactElement,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -108,6 +109,11 @@ export interface MobileDevtoolsProps {
    */
   lockScroll?: boolean;
   /**
+   * 是否允许在面板把手上向下拖动关闭；面板总是可以用遮罩、关闭按钮与 ESC 关闭
+   * @default true
+   */
+  draggable?: boolean;
+  /**
    * 复制成功后的回调，参数为实际复制进剪贴板的文本
    */
   onCopy?: (text: string) => void;
@@ -131,6 +137,11 @@ export interface MobileDevtoolsProps {
 
 const CLASS_NAME = 'react-mobile-devtools';
 
+/** 面板退场动画结束后再清掉拖拽留下的内联位移 */
+const CLEAR_TRANSFORM_DELAY = 700;
+/** 提示条淡出后再卸载 */
+const TOAST_EXIT_DELAY = 240;
+
 const defaultReload = () => window.location.reload();
 
 export const MobileDevtools = ({
@@ -145,6 +156,7 @@ export const MobileDevtools = ({
   portal = true,
   zIndex = 1000,
   lockScroll = true,
+  draggable = true,
   onCopy,
   onHide,
   reload,
@@ -155,7 +167,13 @@ export const MobileDevtools = ({
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [toastVisible, setToastVisible] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastExitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const transformTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
+  const dragRef = useRef({ active: false, startY: 0, dy: 0, startTime: 0, height: 0 });
 
   // 入口可见性：enabled 显式指定时直接生效；否则 URL 参数优先（带参数即开启并写入
   // localStorage），不带走 localStorage 里的标记
@@ -208,18 +226,34 @@ export const MobileDevtools = ({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [open]);
 
-  // 卸载时清掉提示定时器
+  // 面板每次打开都从干净的 transform 起步（上一次可能是拖拽留下的内联位移）
+  useEffect(() => {
+    if (!open) return;
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    sheet.style.transform = '';
+  }, [open]);
+
+  // 卸载时清掉所有定时器
   useEffect(
     () => () => {
       if (toastTimer.current) clearTimeout(toastTimer.current);
+      if (toastExitTimer.current) clearTimeout(toastExitTimer.current);
+      if (transformTimer.current) clearTimeout(transformTimer.current);
     },
     [],
   );
 
   const showToast = useCallback((message: string) => {
-    setToast(message);
+    if (toastExitTimer.current) clearTimeout(toastExitTimer.current);
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 1600);
+    setToast(message);
+    // 先插入节点再翻到可见态，保证淡入有过渡而不是直接出现
+    requestAnimationFrame(() => setToastVisible(true));
+    toastTimer.current = setTimeout(() => {
+      setToastVisible(false);
+      toastExitTimer.current = setTimeout(() => setToast(null), TOAST_EXIT_DELAY);
+    }, 1600);
   }, []);
 
   const handleCopy = useCallback(
@@ -287,13 +321,78 @@ export const MobileDevtools = ({
     onHide?.();
   }, [onHide, storageKey]);
 
+  // ---------- 把手下拉关闭：跟手 1:1，超出面板高度后加阻尼 ----------
+  const handlePointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (!open || !draggable) return;
+      const sheet = sheetRef.current;
+      if (!sheet) return;
+
+      dragRef.current = {
+        active: true,
+        startY: event.clientY,
+        dy: 0,
+        startTime: performance.now(),
+        height: sheet.offsetHeight,
+      };
+      rootRef.current?.classList.add(`${CLASS_NAME}--dragging`);
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    },
+    [draggable, open],
+  );
+
+  const handlePointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active) return;
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+
+    const raw = event.clientY - drag.startY;
+    const limit = drag.height || 1;
+    // 往上拖基本不动，往下超过自身高度后阻尼，避免拖出屏幕外
+    drag.dy = raw <= 0 ? raw * 0.2 : raw <= limit ? raw : limit + (raw - limit) * 0.3;
+    sheet.style.transform = `translateY(${drag.dy}px)`;
+  }, []);
+
+  const endDrag = useCallback(() => {
+    const drag = dragRef.current;
+    if (!drag.active) return;
+    drag.active = false;
+
+    const sheet = sheetRef.current;
+    const velocity = drag.dy / Math.max(1, performance.now() - drag.startTime);
+    const shouldClose = drag.dy > (drag.height || 1) * 0.28 || velocity > 0.5;
+
+    rootRef.current?.classList.remove(`${CLASS_NAME}--dragging`);
+
+    // 等一帧把 transition 打开，再改 transform，避免松手瞬移
+    requestAnimationFrame(() => {
+      if (!sheet) return;
+      if (shouldClose) {
+        setOpen(false);
+        sheet.style.transform = 'translateY(100%)';
+        transformTimer.current = setTimeout(() => {
+          sheet.style.transform = '';
+        }, CLEAR_TRANSFORM_DELAY);
+      } else {
+        sheet.style.transform = '';
+      }
+    });
+  }, []);
+
   if (!visible) return null;
 
   const rootStyle = { '--rmd-z-index': zIndex, ...style } as CSSProperties;
   const rootClassName = [CLASS_NAME, className].filter(Boolean).join(' ');
 
   const content = (
-    <div className={rootClassName} style={rootStyle} data-component={CLASS_NAME}>
+    <div
+      ref={rootRef}
+      className={rootClassName}
+      style={rootStyle}
+      data-component={CLASS_NAME}
+      data-state={open ? 'open' : 'closed'}
+    >
       <button
         type="button"
         className={`${CLASS_NAME}__fab`}
@@ -305,86 +404,93 @@ export const MobileDevtools = ({
         <ICON_MAP.bug />
       </button>
 
-      {open && (
-        <>
-          <div
-            className={`${CLASS_NAME}__backdrop`}
-            aria-hidden="true"
+      <div className={`${CLASS_NAME}__backdrop`} aria-hidden="true" onClick={() => setOpen(false)} />
+
+      <section
+        ref={sheetRef}
+        className={`${CLASS_NAME}__sheet`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        aria-hidden={!open}
+      >
+        <div
+          className={`${CLASS_NAME}__handle`}
+          aria-hidden="true"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        />
+        <header className={`${CLASS_NAME}__header`}>
+          <span className={`${CLASS_NAME}__title`}>{title}</span>
+          {showStorageKey && (
+            <span className={`${CLASS_NAME}__badge`} title={`localStorage.${storageKey}`}>
+              localStorage.{storageKey}
+            </span>
+          )}
+          <button
+            type="button"
+            className={`${CLASS_NAME}__close`}
+            aria-label={messages.closeLabel}
             onClick={() => setOpen(false)}
-          />
-          <section
-            className={`${CLASS_NAME}__sheet`}
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
           >
-            <div className={`${CLASS_NAME}__handle`} aria-hidden="true" />
-            <header className={`${CLASS_NAME}__header`}>
-              <span className={`${CLASS_NAME}__title`}>{title}</span>
-              {showStorageKey && (
-                <span
-                  className={`${CLASS_NAME}__badge`}
-                  title={`localStorage.${storageKey}`}
-                >
-                  localStorage.{storageKey}
-                </span>
-              )}
+            <ICON_MAP.close />
+          </button>
+        </header>
+
+        <div className={`${CLASS_NAME}__list`}>
+          {resolvedItems.map((item, index) => {
+            const Icon =
+              item.icon == null
+                ? ICON_MAP.tool
+                : typeof item.icon === 'string'
+                  ? (ICON_MAP[item.icon] ?? ICON_MAP.tool)
+                  : null;
+            return (
               <button
+                key={item.id}
                 type="button"
-                className={`${CLASS_NAME}__close`}
-                aria-label={messages.closeLabel}
-                onClick={() => setOpen(false)}
+                className={[
+                  `${CLASS_NAME}__item`,
+                  item.danger ? `${CLASS_NAME}__item--danger` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                style={{ '--rmd-index': index } as CSSProperties}
+                onClick={() => void handleItemClick(item)}
               >
-                <ICON_MAP.close />
+                <span className={`${CLASS_NAME}__item-icon`}>{Icon ? <Icon /> : item.icon}</span>
+                <span className={`${CLASS_NAME}__item-content`}>
+                  <span className={`${CLASS_NAME}__item-label`}>{item.label}</span>
+                  {item.description && (
+                    <span className={`${CLASS_NAME}__item-desc`}>{item.description}</span>
+                  )}
+                </span>
               </button>
-            </header>
+            );
+          })}
+        </div>
 
-            <div className={`${CLASS_NAME}__list`}>
-              {resolvedItems.map((item) => {
-                const Icon =
-                  item.icon == null
-                    ? ICON_MAP.tool
-                    : typeof item.icon === 'string'
-                      ? (ICON_MAP[item.icon] ?? ICON_MAP.tool)
-                      : null;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={[
-                      `${CLASS_NAME}__item`,
-                      item.danger ? `${CLASS_NAME}__item--danger` : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    onClick={() => void handleItemClick(item)}
-                  >
-                    <span className={`${CLASS_NAME}__item-icon`}>
-                      {Icon ? <Icon /> : item.icon}
-                    </span>
-                    <span className={`${CLASS_NAME}__item-content`}>
-                      <span className={`${CLASS_NAME}__item-label`}>{item.label}</span>
-                      {item.description && (
-                        <span className={`${CLASS_NAME}__item-desc`}>{item.description}</span>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <footer className={`${CLASS_NAME}__footer`}>
-              <button type="button" className={`${CLASS_NAME}__hide`} onClick={handleHide}>
-                {messages.hide.label}
-              </button>
-              <span className={`${CLASS_NAME}__hint`}>{messages.hide.hint(triggerParam)}</span>
-            </footer>
-          </section>
-        </>
-      )}
+        <footer className={`${CLASS_NAME}__footer`}>
+          <button type="button" className={`${CLASS_NAME}__hide`} onClick={handleHide}>
+            {messages.hide.label}
+          </button>
+          <span className={`${CLASS_NAME}__hint`}>{messages.hide.hint(triggerParam)}</span>
+        </footer>
+      </section>
 
       {toast && (
-        <div className={`${CLASS_NAME}__toast`} role="status" aria-live="polite">
+        <div
+          className={[
+            `${CLASS_NAME}__toast`,
+            toastVisible ? `${CLASS_NAME}__toast--visible` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          role="status"
+          aria-live="polite"
+        >
           {toast}
         </div>
       )}

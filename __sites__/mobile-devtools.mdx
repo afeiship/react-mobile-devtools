@@ -136,22 +136,34 @@ import '@jswork/react-mobile-devtools/style.css';
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `--rmd-z-index` | `1000` | 悬浮入口、遮罩、面板、提示共用的层级（也可用 `zIndex` prop） |
-| `--rmd-sheet-bg` | `#10131a` | 面板背景 |
-| `--rmd-surface` | `#171b24` | 操作项卡片背景 |
-| `--rmd-border` | `#262c38` | 卡片、关闭按钮边框 |
-| `--rmd-text` | `#f4f6fb` | 面板主文字 |
-| `--rmd-text-muted` | `#8b94a7` | 操作项副标题 |
-| `--rmd-accent` | `#7aa2ff` | 链接与焦点描边 |
-| `--rmd-accent-soft` | `#b9b2ff` | 头部存储键徽标文字 |
-| `--rmd-badge-border` | `#5b53d6` | 头部存储键徽标边框 |
-| `--rmd-fab-bg` | `#2a303c` | 悬浮按钮背景 |
+| `--rmd-sheet-bg` | `#13171f` | 面板渐变底色（起始） |
+| `--rmd-sheet-bg-end` | `#0b0e15` | 面板渐变底色（结束） |
+| `--rmd-surface` | `#191e28` | 操作项卡片渐变（起始） |
+| `--rmd-surface-hover` | `#1f2532` | 操作项 hover 背景 |
+| `--rmd-border` | `#262d3b` | 卡片、分隔线边框 |
+| `--rmd-border-strong` | `#354050` | 关闭按钮等强边框 |
+| `--rmd-icon-bg` | `#222a38` | 操作项图标底色 |
+| `--rmd-icon-color` | `#cfe0ff` | 操作项图标颜色 |
+| `--rmd-handle` | `rgba(255,255,255,.16)` | 顶部把手指示条颜色 |
+| `--rmd-text` | `#f3f6fb` | 面板主文字 |
+| `--rmd-text-muted` | `#8d97aa` | 操作项副标题 |
+| `--rmd-text-faint` | `#6b7488` | 页脚提示、隐藏入口说明 |
+| `--rmd-accent` | `#8db0ff` | 链接与焦点描边 |
+| `--rmd-accent-soft` | `#b9c4ff` | 头部存储键徽标文字 |
+| `--rmd-badge-bg` | `rgba(122,162,255,.1)` | 存储键徽标底色 |
+| `--rmd-badge-border` | `rgba(122,162,255,.22)` | 存储键徽标边框 |
+| `--rmd-fab-bg` | `#2b3240` | 悬浮按钮渐变（起始） |
+| `--rmd-fab-bg-end` | `#232935` | 悬浮按钮渐变（结束） |
 | `--rmd-fab-color` | `#dbe6ff` | 悬浮按钮图标颜色 |
-| `--rmd-fab-size` | `56px` | 悬浮按钮直径 |
+| `--rmd-fab-size` | `54px` | 悬浮按钮直径 |
 | `--rmd-fab-right` | `20px` | 悬浮按钮距右侧（自动叠加安全区） |
 | `--rmd-fab-bottom` | `28px` | 悬浮按钮距底部（自动叠加安全区） |
-| `--rmd-sheet-radius` | `28px` | 面板顶部圆角 |
+| `--rmd-sheet-radius` | `30px` | 面板顶部圆角 |
 | `--rmd-sheet-max-width` | `560px` | 面板最大宽度，平板/桌面上居中 |
-| `--rmd-icon-bg` | `#2a303d` | 操作项图标底色 |
+| `--rmd-ease-spring` | `cubic-bezier(.32,.72,0,1)`（支持 `linear()` 时换成阻尼弹簧采样曲线） | 面板进出与列表入场的缓动 |
+| `--rmd-sheet-duration` | `520ms` | 面板进出时长 |
+| `--rmd-stagger` | `55ms` | 列表逐条入场的时间间隔 |
+| `--rmd-stagger-base` | `90ms` | 首条入场的起始延迟 |
 
 ```css
 .react-mobile-devtools {
@@ -166,5 +178,7 @@ import '@jswork/react-mobile-devtools/style.css';
 - **SSR 安全**：入口状态在挂载后的 effect 里计算，服务端渲染与首帧都返回 `null`，不会出现水合不一致。
 - **Portal**：默认渲染到 `document.body`，不受父级 `transform`、`overflow` 或堆叠上下文影响；需要挂到组件树原位时传 `portal={false}`。
 - **滚动锁定**：面板打开时把 `body.style.overflow` 设为 `hidden`，关闭或卸载时还原；可用 `lockScroll={false}` 关闭。
+- **三种退场方式**：点遮罩、点右上角关闭按钮、下拉顶部把手（`draggable={false}` 可关掉手势）。下拉按位移超过面板高度 28% 或松手速度判断，拖动过程 1:1 跟手。
+- **动效**：面板用弹簧曲线滑入并逐条错峰带起列表；退场先把面板滑走、再切 `visibility: hidden`，因此动画不会被裁掉。`prefers-reduced-motion: reduce` 下动画统一压到几乎无感。
 - **剪贴板降级**：优先 `navigator.clipboard.writeText`，不可用（非 HTTPS、旧 WebView、权限被拒）时退回 `textarea + execCommand('copy')`；都失败时提示手动复制。
 - **调试参数只清理查询串**：`buildCleanUrl` 删除的是 `location.search` 里的触发参数；如果参数写在 hash 路由内部（如 `#/page?devtools=1`），不会被处理。

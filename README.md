@@ -58,6 +58,7 @@ export default function App() {
 | `locale` | `'zh-CN' \| 'en-US'` | `'zh-CN'` | 内置文案语言 |
 | `items` | `MobileDevtoolsItem[]` | 内置三项 | 传入后整体替换内置操作 |
 | `showStorageKey` | `boolean` | `true` | 是否显示头部 `localStorage.xxx` 徽标 |
+| `draggable` | `boolean` | `true` | 面板顶部把手是否可下拉关闭 |
 | `defaultOpen` | `boolean` | `false` | 入口可见时是否默认展开面板 |
 | `portal` | `boolean` | `true` | 是否渲染到 `document.body` |
 | `zIndex` | `number` | `1000` | 层级，写入 `--rmd-z-index` |
@@ -75,15 +76,15 @@ export default function App() {
 
 ```css
 .react-mobile-devtools {
-  --rmd-sheet-bg: #10131a;
-  --rmd-accent: #7aa2ff;
-  --rmd-fab-bg: #2a303c;
+  --rmd-sheet-bg: #13171f;
+  --rmd-accent: #8db0ff;
+  --rmd-fab-bg: #2b3240;
   --rmd-fab-bottom: 28px;
   --rmd-z-index: 1000;
 }
 ```
 
-完整变量表（底色、边框、文字、图标、安全区偏移、圆角、最大宽度等）见文档站「样式」一节。
+动效也是变量：`--rmd-ease-spring`（默认带轻微回弹的弹簧曲线）、`--rmd-sheet-duration`（面板进出时长）、`--rmd-stagger` / `--rmd-stagger-base`（列表逐条入场的错峰间隔与起始延迟）。完整变量表（底色、边框、文字、图标、几何、安全区偏移、圆角、最大宽度等）见文档站「样式」一节。
 
 ## 本地开发
 
