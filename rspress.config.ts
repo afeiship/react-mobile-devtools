@@ -1,4 +1,5 @@
 import * as path from 'node:path';
+import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss';
 import { defineConfig } from '@rspress/core';
 import { pluginApiDocgen } from '@rspress/plugin-api-docgen';
 import { pluginPreview } from '@rspress/plugin-preview';
@@ -25,13 +26,21 @@ export default defineConfig({
   ],
   // 常驻组件：注册 SW + 挂新版本提示（文件名带下划线前缀，避免被当成文档页）
   globalUIComponents: [path.join(__dirname, '__sites__/_pwa-update.tsx')],
-  // 组件不自带样式副作用，文档站自己把样式挂进来
-  globalStyles: path.join(__dirname, 'src/style.css'),
+  // 组件不自带样式副作用，文档站自己把样式挂进来；__sites__/tailwind.css 里再引入 src/style.css
+  globalStyles: path.join(__dirname, '__sites__', 'tailwind.css'),
   builderConfig: {
-    // 客户端代码拿不到 process.env，用 define 把 base 注进去
+    // 避开常见的 3000/5173，文档站本地固定用 4321
+    server: {
+      port: 4321,
+    },
+    plugins: [pluginTailwindcss()],
+    // 客户端代码拿不到 process.env，用 define 把 base / dev 标志注进去
     source: {
       define: {
         __DOC_BASE__: JSON.stringify(BASE),
+        // Rspress CLI 在加载本配置前已设好 NODE_ENV（dev=development，其余=production）
+        // 用注入常量代替 import.meta.env.DEV，避免 tsconfig 未设 module 时的 TS1343
+        __DOC_DEV__: JSON.stringify(process.env.NODE_ENV === 'development'),
       },
     },
     resolve: {

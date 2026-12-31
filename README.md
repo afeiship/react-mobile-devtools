@@ -89,12 +89,15 @@ export default function App() {
 
 ```bash
 pnpm install
-pnpm doc        # 文档站，http://localhost:5190/mobile-devtools
-pnpm test       # Rstest + Testing Library
-pnpm typecheck  # tsc --noEmit
-pnpm build      # rslib 构建 dist/
-pnpm doc:build  # 静态文档站到 doc_build/
+pnpm dev          # Rspress 文档站（改 src 即时热更新，默认 http://localhost:4321/）
+pnpm test         # Rstest + Testing Library
+pnpm typecheck    # tsc --noEmit
+pnpm build        # rslib 构建 dist/（ESM + CJS + d.ts + css）
+pnpm docs:build   # 静态文档站到 doc_build/，并注入构建戳
+pnpm docs:preview # 本地预览 doc_build/
 ```
+
+文档里的 `` ```jsx preview `` 代码块会被实时编译成组件预览 —— 不需要单独的 example 工程，也不用 iframe 套壳。demo 用 Tailwind CSS v4 写布局（`__sites__/tailwind.css` 引入 Tailwind 并带入 `src/style.css`，由 `rspress.config.ts` 的 `globalStyles` 与 `pluginTailwindcss()` 接入）。
 
 ## 目录
 
@@ -107,7 +110,12 @@ pnpm doc:build  # 静态文档站到 doc_build/
 │   ├── clipboard.ts             剪贴板复制与降级
 │   ├── style.css                组件样式（独立产物）
 │   └── index.tsx                对外出口
-├── __sites__/                   Rspress 文档站（__sites__/mobile-devtools.mdx）
+├── __sites__/                   Rspress 文档站（mdx + demo + PWA）
+│   ├── index.mdx                首页
+│   ├── mobile-devtools.mdx      组件文档
+│   ├── _pwa-update.tsx          SW 注册 + 新版本提示（@jswork/react-pwa-promotion/native）
+│   ├── tailwind.css             文档站全局样式（Tailwind + 组件样式）
+│   └── public/                  sw.js、manifest.webmanifest、icon-{192,512}.png
 ├── __tests__/mobile-devtools.test.tsx
 ├── docs/                        AI 协作产出的 markdown，不参与构建
 ├── scripts/stamp.mjs            给文档站 html 与 sw.js 打构建戳
@@ -118,12 +126,13 @@ pnpm doc:build  # 静态文档站到 doc_build/
 ## 约定
 
 - 单组件库：组件在 `src/mobile-devtools.tsx`，样式固定 `src/style.css`，由 `src/index.tsx` 具名导出。
-- 样式不随 JS 注入：`output.copy` 产出 `dist/style.css`，通过 `exports["./style.css"]` 暴露，使用方显式 `import '@jswork/react-mobile-devtools/style.css'`。
-- props 的 JSDoc 会被 `@rspress/plugin-api-docgen` 抽成文档站 API 表格，改动 props 时同步维护注释与 `@default`。
+- 产物：`lib` 拆成 esm / cjs 两项，`dist/index.js` + `dist/index.cjs`，`exports` 用 `import` / `require` 条件区分；`"type": "module"` 下 CJS 必须是 `.cjs` 后缀。d.ts 只在 esm 项生成。
+- 样式不随 JS 注入：构建时 `output.copy` 产出 `dist/style.css`，用 `exports["./style.css"]` 暴露，使用方显式 `import '@jswork/react-mobile-devtools/style.css'`。
+- props 的 JSDoc（中文说明 + `@default`）会被 `@rspress/plugin-api-docgen` 抽成文档站 API 表格；改动 props 时同步维护注释与 README 的 Props 表。
 - 类名统一以 `react-mobile-devtools` 为前缀并落到根节点 `data-component` 上；BEM 风格 `__element` 与 `--modifier`。
 - 文档站源码在 `__sites__/`；`docs/` 只放 AI 生成的 markdown。
-- 文档站是 PWA：`__sites__/public/` 下的 `manifest.webmanifest`、图标与 `sw.js` 原样发布；`doc:build` 末尾 `scripts/stamp.mjs` 给 html 打构建戳并把同一个 `build_hash` 写进 `sw.js`。**SW 里不要调 `skipWaiting()`**，新版本提示由 `@jswork/react-pwa-promotion/native` 负责。
-- CI（`.github/workflows/docs.yml`）在 push 到 `main` 时跑 `typecheck`、`test`、`doc:build` 并部署 GitHub Pages，`DOC_BASE=/react-mobile-devtools/`；`pnpm/action-setup@v4` 不写 `version`，交给 `packageManager` 字段。
+- 文档站是 PWA：`__sites__/public/` 下的 `manifest.webmanifest`、图标与 `sw.js` 原样发布；`docs:build` 末尾 `scripts/stamp.mjs` 用 `node:crypto` 对 `doc_build/` 内容算指纹，给每个 html 打构建戳并把同一个 `build_hash` 写进 `sw.js`。**SW 里不要调 `skipWaiting()`**，新版本提示由 `@jswork/react-pwa-promotion/native` 负责。
+- CI（`.github/workflows/docs.yml`）在 push 到 `main` 时依次跑 `typecheck`、`test`、`docs:build`（`DOC_BASE=/react-mobile-devtools/`）并部署 GitHub Pages。
 
 ## 发版
 

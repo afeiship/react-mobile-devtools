@@ -20,11 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # pnpm 版本由 package.json 的 packageManager 决定（pnpm@10.22.0），
+      # 这里再传 version 会让 action 报 "Multiple versions of pnpm specified"
       - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -33,9 +35,9 @@ jobs:
 
       - run: pnpm test
 
-      - run: pnpm doc:build
+      - run: pnpm docs:build
         env:
-          # GitHub Pages 项目页，站点挂在 /react-mobile-devtools/ 下
+          # 部署到项目页 https://<user>.github.io/<repo>/ 时必须带仓库名前缀
           DOC_BASE: /react-mobile-devtools/
 
       - uses: actions/configure-pages@v5

@@ -7,9 +7,9 @@ title: 介绍
 
 Mobile React debug sheet with copy-link, hard reload, and entry toggle.
 
-在连不上电脑、开不了 vConsole 的手机真机或内嵌 WebView 里，用一块底部面板完成最常用的三件事：**复制当前链接**、**复制去掉调试参数的干净链接**、**清掉内存态重新挂载**。
+在连不上电脑、开不了 vConsole 的手机真机或内嵌 WebView 里，右下角悬浮一个虫子按钮，点开是一块底部面板，完成最常用的三件事：**复制当前链接**、**复制去掉调试参数的干净链接**、**清掉内存态重新挂载**，再附带一个「隐藏入口」。
 
-- 入口状态由 URL 参数与 `localStorage` 决定：地址带上 `?devtools` 即开启，并记住到本机；点“隐藏入口”即收起并清掉标记。
+- 入口状态由 URL 参数与 `localStorage` 决定：地址带上 `?devtools` 即开启并记住到本机；点「隐藏入口」即收起并清掉标记。
 - 悬浮入口默认落在右下角，自动避开刘海与底部安全区；面板从底部弹出，带遮罩、滚动锁定与复制提示。
 - 内置三项操作开箱即用；需要别的调试动作时用 `items` 整体替换，或用 `locale="en-US"` 切英文文案。
 
@@ -44,7 +44,7 @@ export default function App() {
 | URL 带 `?devtools`、`?devtools=1` 或 `?devtools=true` | 显示入口，并把 `localStorage.devtools` 写成 `1` |
 | URL 带 `?devtools=0` 或 `?devtools=false` | 不开启入口，也不写存储 |
 | URL 不带参数，但 `localStorage.devtools` 为 `1` | 显示入口，后续整站访问都带着悬浮按钮 |
-| 点击“隐藏入口” | 移除 `localStorage.devtools` 并隐藏入口；当前页仍带参数，刷新或重新带参数即恢复 |
+| 点击「隐藏入口」 | 移除 `localStorage.devtools` 并隐藏入口；当前页仍带参数，刷新或重新带参数即恢复 |
 | 传入 `enabled` | 跳过上面所有判断，直接按 `enabled` 显示或隐藏 |
 
 ## 内置操作
@@ -55,6 +55,17 @@ export default function App() {
 | 复制干净链接 | 删掉触发参数，保留其余查询参数与 hash，适合发给别人 |
 | 刷新页面 | 关闭面板并 `location.reload()`，清掉页面内存态 |
 | 隐藏入口 | 移除存储标记并收起悬浮入口 |
+
+## 本地开发
+
+```bash
+pnpm install
+pnpm dev          # 起文档站（改 src 即时热更新，默认端口 4321）
+pnpm test         # 跑测试
+pnpm build        # 构建库到 dist/
+pnpm docs:build   # 构建静态文档站到 doc_build/
+pnpm docs:preview # 本地预览构建产物（默认端口 4321）
+```
 
 ## 组件文档
 

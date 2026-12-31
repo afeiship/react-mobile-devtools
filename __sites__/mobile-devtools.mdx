@@ -14,21 +14,9 @@
 import { MobileDevtools } from '@jswork/react-mobile-devtools';
 
 export default () => (
-  <div
-    style={{
-      position: 'relative',
-      width: 360,
-      maxWidth: '100%',
-      height: 560,
-      margin: '0 auto',
-      overflow: 'hidden',
-      borderRadius: 28,
-      background: 'linear-gradient(180deg, #f1f4fb 0%, #e6ebf6 100%)',
-      transform: 'translateZ(0)',
-    }}
-  >
-    <div style={{ padding: '22px 20px', fontSize: 13, lineHeight: 1.8, color: '#4b5567' }}>
-      <strong style={{ display: 'block', fontSize: 16, color: '#1f2430' }}>模拟页面</strong>
+  <div className="relative mx-auto h-[560px] w-[360px] max-w-full overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#f1f4fb_0%,#e6ebf6_100%)] [transform:translateZ(0)]">
+    <div className="px-5 py-[22px] text-[13px] leading-[1.8] text-[#4b5567]">
+      <strong className="block text-base text-[#1f2430]">模拟页面</strong>
       右下角悬浮的虫子按钮就是调试入口；下方弹出的就是调试面板。
     </div>
     <MobileDevtools enabled defaultOpen portal={false} lockScroll={false} storageKey="basic" />
@@ -44,21 +32,9 @@ export default () => (
 import { MobileDevtools } from '@jswork/react-mobile-devtools';
 
 export default () => (
-  <div
-    style={{
-      position: 'relative',
-      width: 360,
-      maxWidth: '100%',
-      height: 560,
-      margin: '0 auto',
-      overflow: 'hidden',
-      borderRadius: 28,
-      background: 'linear-gradient(180deg, #f1f4fb 0%, #e6ebf6 100%)',
-      transform: 'translateZ(0)',
-    }}
-  >
-    <div style={{ padding: '22px 20px', fontSize: 13, lineHeight: 1.8, color: '#4b5567' }}>
-      <strong style={{ display: 'block', fontSize: 16, color: '#1f2430' }}>自定义操作项</strong>
+  <div className="relative mx-auto h-[560px] w-[360px] max-w-full overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#f1f4fb_0%,#e6ebf6_100%)] [transform:translateZ(0)]">
+    <div className="px-5 py-[22px] text-[13px] leading-[1.8] text-[#4b5567]">
+      <strong className="block text-base text-[#1f2430]">自定义操作项</strong>
       点右下角入口打开面板：内置的“复制 / 刷新”被换成下面两项，底部的“隐藏入口”仍然保留。
     </div>
     <MobileDevtools
@@ -99,30 +75,12 @@ export default () => (
 import { MobileDevtools } from '@jswork/react-mobile-devtools';
 
 export default () => (
-  <div
-    style={{
-      position: 'relative',
-      width: 360,
-      maxWidth: '100%',
-      height: 560,
-      margin: '0 auto',
-      overflow: 'hidden',
-      borderRadius: 28,
-      background: 'linear-gradient(180deg, #f1f4fb 0%, #e6ebf6 100%)',
-      transform: 'translateZ(0)',
-    }}
-  >
-    <div style={{ padding: '22px 20px', fontSize: 13, lineHeight: 1.8, color: '#4b5567' }}>
-      <strong style={{ display: 'block', fontSize: 16, color: '#1f2430' }}>English</strong>
+  <div className="relative mx-auto h-[560px] w-[360px] max-w-full overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#f1f4fb_0%,#e6ebf6_100%)] [transform:translateZ(0)]">
+    <div className="px-5 py-[22px] text-[13px] leading-[1.8] text-[#4b5567]">
+      <strong className="block text-base text-[#1f2430]">English</strong>
       All built-in labels, hints and toasts switch to English.
     </div>
-    <MobileDevtools
-      enabled
-      portal={false}
-      lockScroll={false}
-      locale="en-US"
-      storageKey="en"
-    />
+    <MobileDevtools enabled portal={false} lockScroll={false} locale="en-US" storageKey="en" />
   </div>
 );
 ```
