@@ -235,24 +235,27 @@
   outline-offset: 2px;
 }
 
-/* ---------- 操作列表 ---------- */
+/* ---------- 操作列表：行式清单 ---------- */
+/* 一项一行 44px，靠分割线分条，不再用独立卡片；副标题缩成右侧一句灰色说明 */
 .react-mobile-devtools__list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .react-mobile-devtools__item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 10px;
   align-items: center;
-  gap: 12px;
   box-sizing: border-box;
   width: 100%;
+  height: 44px;
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--rmd-line);
-  border-radius: 14px;
-  background: var(--rmd-surface);
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--rmd-line);
+  border-radius: 0;
+  background: none;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -261,11 +264,15 @@
   appearance: none;
   /* 关闭态先沉下去，打开时按 --rmd-index 逐条错峰浮起 */
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
   transition:
     opacity 0.3s ease,
     transform 0.42s var(--rmd-ease),
-    border-color 0.18s ease;
+    background-color 0.18s ease;
+}
+
+.react-mobile-devtools__item:last-child {
+  border-bottom: 0;
 }
 
 /* 错峰节奏跟着 --rmd-duration 走，不用额外配置 */
@@ -278,45 +285,48 @@
 }
 
 .react-mobile-devtools__item:active {
-  transform: scale(0.99);
+  background: color-mix(in srgb, var(--rmd-text) 10%, transparent);
 }
 
 .react-mobile-devtools__item:focus-visible {
   outline: 2px solid var(--rmd-accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .react-mobile-devtools__item-icon {
-  flex: none;
-  width: 22px;
-  font-size: 19px;
+  font-size: 15px;
   line-height: 1;
   text-align: center;
 }
 
 .react-mobile-devtools__item-content {
   display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
 
 .react-mobile-devtools__item-label {
-  font-size: 15.5px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .react-mobile-devtools__item-desc {
-  font-size: 12.5px;
-  line-height: 1.4;
+  flex: 0 1 auto;
+  max-width: 46%;
+  margin-left: auto;
+  overflow: hidden;
   color: var(--rmd-muted);
-  word-break: break-word;
-}
-
-.react-mobile-devtools__item--danger {
-  border-color: rgba(248, 113, 113, 0.35);
+  font-size: 10.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .react-mobile-devtools__item--danger .react-mobile-devtools__item-label {
@@ -326,49 +336,58 @@
 /* 只有真的能 hover 的设备才给悬停态，手机上不留粘住的样式 */
 @media (hover: hover) {
   .react-mobile-devtools__item:hover {
-    border-color: color-mix(in srgb, var(--rmd-text) 20%, transparent);
-  }
-
-  .react-mobile-devtools__close:hover {
-    color: var(--rmd-text);
-  }
-
-  .react-mobile-devtools__hide:hover {
-    color: color-mix(in srgb, var(--rmd-accent) 75%, var(--rmd-text));
+    background: color-mix(in srgb, var(--rmd-text) 6%, transparent);
   }
 }
 
 /* ---------- 页脚 ---------- */
+/* 压成一行：左边是隐藏入口，右边是恢复提示，不再占两行 */
 .react-mobile-devtools__footer {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  margin-top: 12px;
-  padding: 12px 2px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 4px 0;
   border-top: 1px solid var(--rmd-line);
 }
 
 .react-mobile-devtools__hide {
+  flex: none;
   padding: 0;
   margin: 0;
   border: 0;
   background: none;
-  color: var(--rmd-accent);
+  color: var(--rmd-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: 11.5px;
   line-height: 1.4;
-  text-decoration: underline;
-  text-underline-offset: 3px;
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
+  transition: color 0.18s ease;
+}
+
+.react-mobile-devtools__hide:active {
+  color: var(--rmd-text);
+}
+
+.react-mobile-devtools__hide:focus-visible {
+  outline: 2px solid var(--rmd-accent);
+  outline-offset: 2px;
 }
 
 .react-mobile-devtools__hint {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   color: var(--rmd-muted);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 9.5px;
+  line-height: 1.4;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.75;
 }
 
 /* ---------- 复制提示 ---------- */

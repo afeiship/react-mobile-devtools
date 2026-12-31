@@ -157,9 +157,9 @@ const FabIcon = () => (
 const TEXT = {
   fab: '打开调试工具',
   close: '关闭调试工具',
-  copyUrl: { label: '复制当前页面 URL', description: '含 hash 全部参数' },
-  copyClean: { label: '复制干净链接', description: (param: string) => `去掉 ${param}，对外分享用` },
-  reload: { label: '刷新页面', description: '清空内存态重新挂载' },
+  copyUrl: { label: '复制当前页面 URL', description: '含 hash 参数' },
+  copyClean: { label: '复制干净链接', description: (param: string) => `去掉 ${param}` },
+  reload: { label: '刷新页面', description: '重新挂载' },
   hide: '隐藏入口',
   hideHint: (param: string) => `刷新或重新带 ${param} 参数即恢复`,
   copied: '已复制到剪贴板',
@@ -475,6 +475,7 @@ export const MobileDevtools = ({
                 .filter(Boolean)
                 .join(' ')}
               style={{ '--rmd-index': index } as CSSProperties}
+              title={item.description}
               onClick={() => void handleItemClick(item)}
             >
               <span className={`${CLASS_NAME}__item-icon`}>{item.icon ?? ICON.tool}</span>

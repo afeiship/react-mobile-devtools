@@ -95,7 +95,7 @@ export default () => (
         {
           id: 'token',
           label: '复制登录 Token',
-          description: '写入剪贴板后保持面板打开',
+          description: '写完不关面板',
           icon: '🔑',
           closeOnClick: false,
           onClick: async () => {
@@ -105,7 +105,7 @@ export default () => (
         {
           id: 'clear',
           label: '清空本地缓存',
-          description: 'danger 用红色高亮，点完自动关闭',
+          description: '危险色，点完关闭',
           icon: '🧹',
           danger: true,
           onClick: () => {

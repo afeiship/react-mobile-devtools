@@ -218,7 +218,7 @@ test('自定义 triggerParam 与 storageKey 生效，图标为 emoji', async () 
   fireEvent.click(await screen.findByRole('button', { name: '打开调试工具' }));
   expect(screen.getByText('localStorage.my.debug')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /复制当前页面 URL/ })).toBeInTheDocument();
-  expect(screen.getByText('去掉 debug，对外分享用')).toBeInTheDocument();
+  expect(screen.getByText('去掉 debug')).toBeInTheDocument();
   expect(container.querySelector('.react-mobile-devtools__item-icon')?.textContent).toBe('📋');
 });
 

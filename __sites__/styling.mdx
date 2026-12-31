@@ -106,6 +106,7 @@ export default () => (
 | 入口上移，避开业务 tabbar | `--rmd-fab-bottom: 72px`，会自动叠加 `env(safe-area-inset-bottom)` |
 | 面板圆角更小/更大 | `--rmd-radius` |
 | 动画更快更干脆 | `--rmd-duration: 320ms`；列表错峰跟着变，不用单独配 |
+| 想让条目更高/更挤 | 条目是固定 44px 的单行（图标 + 标题 + 右侧说明），改高度需要覆盖 `.__item` 的 `height` |
 | 完全关掉动画 | 系统的「减弱动态效果」开关会被自动尊重；也可以在业务样式里把 `transition-duration` 压到 0 |
 
 ## 从旧版本升级的变量映射
