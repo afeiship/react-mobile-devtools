@@ -1,0 +1,84 @@
+{
+  "name": "@jswork/react-mobile-devtools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile React debug sheet with copy-link, hard reload, and entry toggle.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "mobile",
+    "devtools",
+    "debug",
+    "h5",
+    "sheet",
+    "localStorage"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/afeiship/react-mobile-devtools.git"
+  },
+  "homepage": "https://afeiship.github.io/react-mobile-devtools",
+  "bugs": {
+    "url": "https://github.com/afeiship/react-mobile-devtools/issues"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.22.0",
+  "scripts": {
+    "build": "rslib",
+    "dev": "rslib --watch",
+    "test": "rstest",
+    "test:watch": "rstest --watch",
+    "typecheck": "tsc --noEmit",
+    "doc": "rspress dev",
+    "doc:build": "rspress build && node scripts/stamp.mjs",
+    "doc:preview": "rspress preview",
+    "release": "release-it"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@jswork/build-stamp": "^1.0.1",
+    "@jswork/react-pwa-promotion": "^1.1.1",
+    "@rsbuild/plugin-react": "^2.1.1",
+    "@rslib/core": "^1.1.1",
+    "@rspress/core": "^2.1.6",
+    "@rspress/plugin-api-docgen": "^2.1.6",
+    "@rspress/plugin-preview": "^2.1.6",
+    "@rstest/adapter-rslib": "^0.12.6",
+    "@rstest/core": "^0.12.6",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "^20.14.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3"
+  }
+}
