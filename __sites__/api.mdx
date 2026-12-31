@@ -1,0 +1,90 @@
+# API
+
+## MobileDevtools
+
+所有 props 都有默认值，不传即用默认行为。
+
+<API moduleName="MobileDevtools" />
+
+### MobileDevtoolsItem
+
+`items` 数组里每一项的结构，传入后整体替换内置的三项操作：
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `id` | `string` | — | 唯一标识，同时用作 React key |
+| `label` | `string` | — | 主标题 |
+| `description` | `string` | — | 副标题说明 |
+| `icon` | `string` | `'🔧'` | 左侧图标，直接写 emoji |
+| `danger` | `boolean` | `false` | 是否用危险色高亮 |
+| `closeOnClick` | `boolean` | `true` | 点击后是否自动关闭面板 |
+| `onClick` | `() => void \| Promise<void>` | — | 点击回调，可为异步；抛错时面板不关闭并在控制台报错 |
+
+### 常用组合
+
+| 场景 | 写法 |
+| --- | --- |
+| 只要默认能力 | `<MobileDevtools />` |
+| 内测包强制开启 | `<MobileDevtools enabled />` |
+| 换触发参数与存储键 | `<MobileDevtools triggerParam="debug" storageKey="homework.devtools" />` |
+| 改层级避开业务浮层 | `<MobileDevtools zIndex={2000} />` |
+| 关掉下拉手势 | `<MobileDevtools draggable={false} />` |
+| 复制后回调埋点 | `<MobileDevtools onCopy={(text) => track('copy_url', text)} />` |
+
+## 工具函数
+
+入口判定与「干净链接」生成也单独导出了，方便在别处复用同一套规则。
+
+```ts
+import { buildCleanUrl, isTriggeredBySearch } from '@jswork/react-mobile-devtools';
+
+buildCleanUrl('https://a.com/p?devtools=1&id=2#/tab', 'devtools');
+// 'https://a.com/p?id=2#/tab'
+
+isTriggeredBySearch('?devtools=1', 'devtools'); // true
+isTriggeredBySearch('?devtools=0', 'devtools'); // false
+```
+
+下面这两行可以直接改，结果实时算：
+
+```jsx preview
+import { useState } from 'react';
+import { buildCleanUrl, isTriggeredBySearch } from '@jswork/react-mobile-devtools';
+
+export default () => {
+  const [url, setUrl] = useState('https://a.com/p?devtools=1&id=2#/tab');
+  const [param, setParam] = useState('devtools');
+  const search = url.includes('?') ? `?${url.split('?')[1].split('#')[0]}` : '';
+
+  return (
+    <div className="w-full max-w-[620px] rounded-2xl bg-[#f6f7fb] p-4 font-mono text-[12.5px] text-[#232a38]">
+      <label className="mb-1 block text-[11px] font-semibold tracking-[0.12em] text-[#8a93a6]">URL</label>
+      <input
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        className="mb-3 w-full rounded-lg border border-[#dfe4ee] bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#8db0ff]"
+      />
+      <label className="mb-1 block text-[11px] font-semibold tracking-[0.12em] text-[#8a93a6]">参数名</label>
+      <input
+        value={param}
+        onChange={(e) => setParam(e.target.value)}
+        className="mb-4 w-full rounded-lg border border-[#dfe4ee] bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#8db0ff]"
+      />
+      <div className="flex flex-col gap-2">
+        <div className="rounded-lg bg-white px-3 py-2">
+          <span className="text-[#8a93a6]">buildCleanUrl → </span>
+          <span className="text-[#2563eb]">{buildCleanUrl(url, param)}</span>
+        </div>
+        <div className="rounded-lg bg-white px-3 py-2">
+          <span className="text-[#8a93a6]">isTriggeredBySearch → </span>
+          <span className="text-[#2563eb]">{String(isTriggeredBySearch(search, param))}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+```
+
+:::warning
+`buildCleanUrl` 只处理 `location.search`；如果触发参数写在 hash 路由内部（如 `#/page?devtools=1`），不会被删掉。
+:::

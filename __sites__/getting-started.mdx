@@ -1,0 +1,113 @@
+# 快速开始
+
+从安装到在真机上看到那颗虫子按钮，全部步骤都在这一页。
+
+## 环境要求
+
+| 项 | 要求 |
+| --- | --- |
+| React | 18 / 19（`peerDependencies`，不会重复打包进包里） |
+| 构建工具 | 任意，Vite / Next.js / Rspack / Webpack 都可以 |
+| 浏览器 | Chrome 111+ / Safari 16.2+ 走完整派生配色；更老的浏览器自动回落到一套固定的深色配色，功能不受影响 |
+| 打包体积 | ESM 约 9.8 kB gzip（含样式），无第三方依赖 |
+
+## 安装
+
+```bash
+pnpm add @jswork/react-mobile-devtools
+```
+
+<details>
+<summary>其他包管理器</summary>
+
+```bash
+npm i @jswork/react-mobile-devtools
+yarn add @jswork/react-mobile-devtools
+bun add @jswork/react-mobile-devtools
+```
+
+</details>
+
+包本体不带样式副作用，样式是独立产物，**必须自己引一次**：
+
+```ts
+import '@jswork/react-mobile-devtools/style.css';
+```
+
+## 接入
+
+把它挂在应用最外层，和业务树平级，任何页面都能用：
+
+```tsx
+import { MobileDevtools } from '@jswork/react-mobile-devtools';
+import '@jswork/react-mobile-devtools/style.css';
+
+export default function App() {
+  return (
+    <>
+      <YourApp />
+      <MobileDevtools />
+    </>
+  );
+}
+```
+
+不传 props 就是全部默认能力：URL 参数控制入口、内置复制 URL / 复制干净链接 / 刷新页面三项操作、右下角悬浮入口。
+
+### 只在某些环境开启
+
+内测、预发、灰度环境才需要调试入口时，用 `enabled` 直接接管，跳过 URL 参数与 `localStorage` 判断：
+
+```tsx
+<MobileDevtools enabled={import.meta.env.VITE_ENV !== 'production'} />
+```
+
+### Next.js / SSR
+
+组件在挂载后的 effect 里计算入口状态，首帧返回 `null`，不会出现水合不一致。App Router 下不需要 `dynamic(import, { ssr: false })`，但如果你希望它完全不参与服务端渲染，加一层客户端组件边界即可：
+
+```tsx
+'use client';
+
+import { MobileDevtools } from '@jswork/react-mobile-devtools';
+import '@jswork/react-mobile-devtools/style.css';
+
+export const Devtools = () => <MobileDevtools />;
+```
+
+## 在手机上打开
+
+部署完成后，**带一次参数访问就能记住到这台设备**：
+
+1. 手机浏览器或 App 的 WebView 打开 `https://your.site/?devtools=1`（参数名可用 `triggerParam` 改）
+2. 右下角出现虫子按钮，`localStorage.devtools` 被写成 `1`
+3. 之后不带参数访问，入口依然在；点面板里的「隐藏入口」才会清掉
+4. 想临时关掉某次会话，用 `?devtools=0`
+
+本地调试时手机连同一个 Wi-Fi，直接用局域网地址即可，例如 `http://192.168.1.8:5173/?devtools=1`：
+
+```bash
+pnpm dev --host 0.0.0.0   # Vite 起服务并暴露局域网地址
+```
+
+:::tip
+内嵌 WebView 里没有地址栏，如果页面里没有其它入口，可以把 `?devtools=1` 写进 WebView 首次加载的 URL，或者用原生壳的 debug 开关去驱动 `enabled`。
+:::
+
+## 上线前的检查清单
+
+- [ ] 样式只引了一次（`style.css`），页面里能看到深色面板，而不是透明的裸按钮
+- [ ] 生产环境不带 `?devtools` 参数时，右下角没有按钮
+- [ ] 打开面板后页面不能滚动（`lockScroll` 默认开启），关闭后恢复
+- [ ] 点「复制当前页面 URL」，toast 提示成功，粘贴出来的链接带 hash
+- [ ] iOS 上入口没有被底部手势条 / 安全区压住（`--rmd-fab-bottom` 可调）
+
+## 接入常见错误
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 面板是透明的，只剩文字 | 没引 `style.css`，或引入顺序被业务样式覆盖 | 在业务样式之后 `import '@jswork/react-mobile-devtools/style.css'` |
+| 按钮被业务底部 tabbar 压住 | 两者都在右下角，层级更低 | 用 `zIndex` 或 `--rmd-z-index` 抬高，或用 `--rmd-fab-bottom` 上移 |
+| 页面里完全没有入口 | 地址没参数、`localStorage` 也没有标记 | 带 `?devtools=1` 打开一次，或传 `enabled` |
+| 面板被父级 `transform` 裁掉 | 传了 `portal={false}` 又放在 `overflow: hidden` 容器里 | 去掉 `portal={false}`，默认会挂到 `document.body` |
+| 复制失败 | 非 HTTPS / `localhost` 之外的 `http` 页面没有 `navigator.clipboard` | 组件会退回 `textarea + execCommand`，仍失败时 toast 提示手动复制 |

@@ -11,17 +11,28 @@
   --rmd-fab-bottom: 28px;
   --rmd-duration: 480ms;
 
-  /* 以下为私有派生变量 */
+  /* 以下为私有派生变量：先给静态兜底值，支持 color-mix 时再按公开变量现算 */
   --rmd-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --rmd-surface: color-mix(in srgb, var(--rmd-text) 6%, var(--rmd-bg));
-  --rmd-muted: color-mix(in srgb, var(--rmd-text) 55%, transparent);
-  --rmd-line: color-mix(in srgb, var(--rmd-text) 9%, transparent);
-  --rmd-fab-bg: color-mix(in srgb, var(--rmd-text) 13%, var(--rmd-bg));
+  --rmd-surface: #1a1f2a;
+  --rmd-muted: #949eae;
+  --rmd-line: #2a3242;
+  --rmd-fab-bg: #2b3240;
 
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', sans-serif;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* 支持 color-mix（Safari 16.2+ / Chrome 111+）时，卡片底色、次要文字、描边、入口底色
+ * 全部从 --rmd-bg / --rmd-text 现算，改两个色值就整套换肤 */
+@supports (color: color-mix(in srgb, #fff 50%, #000)) {
+  .react-mobile-devtools {
+    --rmd-surface: color-mix(in srgb, var(--rmd-text) 6%, var(--rmd-bg));
+    --rmd-muted: color-mix(in srgb, var(--rmd-text) 55%, transparent);
+    --rmd-line: color-mix(in srgb, var(--rmd-text) 9%, transparent);
+    --rmd-fab-bg: color-mix(in srgb, var(--rmd-text) 13%, var(--rmd-bg));
+  }
 }
 
 /* 用阻尼振动采样出的 linear() 曲线替代 ease，收尾带轻微回弹（约 1.9% 过冲） */

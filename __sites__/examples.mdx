@@ -1,0 +1,131 @@
+# 示例
+
+下面四个示例都跑在真实组件上，点右下角的虫子按钮就能打开面板；面板里的复制、刷新、隐藏全都真的生效。
+
+## 浅色列表页
+
+最常见的形态：业务页面是白底卡片流，入口浮在右下角，避开了底部安全区。
+
+```jsx preview
+import { MobileDevtools } from '@jswork/react-mobile-devtools';
+
+const rows = [
+  { emoji: '📘', title: '现代汉语词典', desc: '第 7 版 · 收录 6.9 万条' },
+  { emoji: '📗', title: '牛津高阶英语', desc: '第 10 版 · 附在线例句' },
+  { emoji: '📙', title: '法语动词变位手册', desc: '全 1.2 万组变位表' },
+];
+
+export default () => (
+  <div className="relative mx-auto h-[560px] w-[360px] max-w-full overflow-hidden rounded-[28px] bg-[#f6f7fb] [transform:translateZ(0)] shadow-[0_18px_50px_rgba(15,23,42,0.12)]">
+    <div className="px-5 pt-6">
+      <div className="text-[11px] font-semibold tracking-[0.18em] text-[#9aa4b8]">我的书架</div>
+      <div className="mt-1 text-[19px] font-bold text-[#1f2430]">最近查阅</div>
+    </div>
+    <div className="mt-4 flex flex-col gap-2.5 px-4">
+      {rows.map((row) => (
+        <div
+          key={row.title}
+          className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.06)]"
+        >
+          <span className="text-[20px] leading-none">{row.emoji}</span>
+          <span className="flex flex-col">
+            <span className="text-[14px] font-semibold text-[#232a38]">{row.title}</span>
+            <span className="text-[11.5px] text-[#8a93a6]">{row.desc}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+    <MobileDevtools enabled portal={false} lockScroll={false} storageKey="demo-list" />
+  </div>
+);
+```
+
+## 深色阅读页
+
+面板本身是深色，落在深色页面里不会显得突兀；入口按钮的底色由 `--rmd-bg` 与 `--rmd-text` 派生，比背景略亮一档。
+
+```jsx preview
+import { MobileDevtools } from '@jswork/react-mobile-devtools';
+
+export default () => (
+  <div className="relative mx-auto h-[560px] w-[360px] max-w-full overflow-hidden rounded-[28px] bg-[#0d1017] [transform:translateZ(0)] shadow-[0_18px_50px_rgba(0,0,0,0.4)]">
+    <div className="px-5 pt-6">
+      <div className="text-[11px] font-semibold tracking-[0.18em] text-[#5d6a80]">WORD OF THE DAY</div>
+      <div className="mt-2 text-[30px] font-bold leading-none text-[#f5f7fb]">fish</div>
+      <div className="mt-1 text-[12px] text-[#7f8ba0]">/fɪʃ/ · noun</div>
+      <div className="mt-4 text-[13px] leading-[1.9] text-[#b9c3d6]">
+        生活在水中的脊椎动物，用鳃呼吸，以鳍游动。
+        <br />
+        “There are plenty of fish in the sea.”
+      </div>
+      <div className="mt-5 h-px w-full bg-[#1c2333]" />
+      <div className="mt-4 flex gap-2">
+        {['同义词', '例句 12', '收藏'].map((tag) => (
+          <span key={tag} className="rounded-full bg-[#161c28] px-3 py-1 text-[11px] text-[#8d99ad]">
+            {tag}
+          </span>
+        ))}
+      </div>
+    </div>
+    <MobileDevtools enabled portal={false} lockScroll={false} storageKey="demo-dark" />
+  </div>
+);
+```
+
+## 自定义操作项
+
+传 `items` 会整体替换内置的三项操作。`onClick` 支持异步，默认点完自动关面板；复制类操作设 `closeOnClick: false` 保留面板。`icon` 直接写 emoji，`danger: true` 用红色高亮。
+
+```jsx preview
+import { MobileDevtools } from '@jswork/react-mobile-devtools';
+
+export default () => (
+  <div className="relative mx-auto h-[560px] w-[360px] max-w-full overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#eef2f9_0%,#e2e8f4_100%)] [transform:translateZ(0)]">
+    <div className="px-5 py-[22px] text-[13px] leading-[1.8] text-[#4b5567]">
+      <strong className="block text-base text-[#1f2430]">自定义操作项</strong>
+      内置的「复制 / 刷新」被换成下面两项，底部的「隐藏入口」仍然保留。
+    </div>
+    <MobileDevtools
+      enabled
+      defaultOpen
+      portal={false}
+      lockScroll={false}
+      storageKey="demo-custom"
+      items={[
+        {
+          id: 'token',
+          label: '复制登录 Token',
+          description: '写入剪贴板后保持面板打开',
+          icon: '🔑',
+          closeOnClick: false,
+          onClick: async () => {
+            await navigator.clipboard?.writeText('demo-token').catch(() => {});
+          },
+        },
+        {
+          id: 'clear',
+          label: '清空本地缓存',
+          description: 'danger 用红色高亮，点完自动关闭',
+          icon: '🧹',
+          danger: true,
+          onClick: () => {
+            try {
+              window.localStorage.clear();
+            } catch {}
+          },
+        },
+      ]}
+    />
+  </div>
+);
+```
+
+## 不依赖 URL 参数
+
+`enabled` 显式接管入口可见性，适合内测包或原生壳通过调试开关驱动：
+
+```tsx
+<MobileDevtools enabled={isDebugBuild} storageKey="my-app.devtools" />
+```
+
+此时不会读也不会写 `localStorage`，刷新后状态由你自己的开关决定。

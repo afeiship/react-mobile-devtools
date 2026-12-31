@@ -111,8 +111,12 @@ pnpm docs:preview # 本地预览 doc_build/
 │   ├── style.css                组件样式（独立产物）
 │   └── index.tsx                对外出口
 ├── __sites__/                   Rspress 文档站（mdx + demo + PWA）
-│   ├── index.mdx                首页
-│   ├── mobile-devtools.mdx      组件文档
+│   ├── index.mdx                介绍（hero 里是真组件）
+│   ├── getting-started.mdx      安装 · 接入 · 真机验证 · 检查清单
+│   ├── examples.mdx             浅色列表页 / 深色阅读页 / 自定义 items
+│   ├── api.mdx                  props、item、工具函数 playground
+│   ├── styling.mdx              7 个变量、深浅配色、旧变量映射
+│   ├── faq.mdx                  对比、坑位、升级说明、更新日志
 │   ├── _pwa-update.tsx          SW 注册 + 新版本提示（@jswork/react-pwa-promotion/native）
 │   ├── tailwind.css             文档站全局样式（Tailwind + 组件样式）
 │   └── public/                  sw.js、manifest.webmanifest、icon-{192,512}.png

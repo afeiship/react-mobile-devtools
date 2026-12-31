@@ -1,0 +1,125 @@
+# 样式与主题
+
+## 引入
+
+样式是独立产物，必须引一次：
+
+```ts
+import '@jswork/react-mobile-devtools/style.css';
+```
+
+所有外观都由 `.react-mobile-devtools` 上的 CSS 变量控制，不需要写高优先级选择器去压。
+
+## 公开变量
+
+只有 7 个，改三个色值就能换肤：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `--rmd-z-index` | `1000` | 悬浮入口、遮罩、面板、提示共用的层级（也可用 `zIndex` prop） |
+| `--rmd-bg` | `#12161f` | 面板底色；卡片底色、入口底色都由它派生 |
+| `--rmd-text` | `#f2f5fa` | 主文字色；次要文字与描边按它做透明叠加 |
+| `--rmd-accent` | `#8db0ff` | 链接与焦点描边 |
+| `--rmd-radius` | `26px` | 面板顶部圆角 |
+| `--rmd-fab-bottom` | `28px` | 悬浮入口距底部（自动叠加安全区） |
+| `--rmd-duration` | `480ms` | 面板进出时长；列表逐条入场的错峰也按它换算 |
+
+其余颜色不单独开变量，而是在支持 `color-mix` 的浏览器里现算：
+
+| 用途 | 计算方式 |
+| --- | --- |
+| 卡片底色 | `color-mix(in srgb, var(--rmd-text) 6%, var(--rmd-bg))` |
+| 次要文字 | `color-mix(in srgb, var(--rmd-text) 55%, transparent)` |
+| 描边 / 分隔线 | `color-mix(in srgb, var(--rmd-text) 9%, transparent)` |
+| 入口底色 | `color-mix(in srgb, var(--rmd-text) 13%, var(--rmd-bg))` |
+
+Safari 16.2 / Chrome 111 以下没有 `color-mix`，会自动回落到一组固定的深色配色（`--rmd-surface` / `--rmd-muted` / `--rmd-line` / `--rmd-fab-bg` 的静态值），功能不受影响。
+
+## 深色与浅色
+
+同一套变量，换三个色值即可；下面是两套成品，左右两块都是真实组件：
+
+```jsx preview
+import { MobileDevtools } from '@jswork/react-mobile-devtools';
+
+const page = (bg, titleColor, subColor, label, theme) => (
+  <div className="flex flex-1 flex-col items-center gap-2">
+    <div className="text-[11px] font-semibold tracking-[0.14em] text-[#8a93a6]">{label}</div>
+    <div
+      className="relative h-[360px] w-[260px] max-w-full overflow-hidden rounded-[26px] [transform:translateZ(0)] shadow-[0_18px_50px_rgba(15,23,42,0.16)]"
+      style={{ background: bg }}
+    >
+      <div className="px-5 pt-6">
+        <div className="text-[11px] font-semibold tracking-[0.16em]" style={{ color: subColor }}>
+          {theme === 'dark' ? 'WORD OF THE DAY' : '我的书架'}
+        </div>
+        <div className="mt-2 text-[24px] font-bold leading-none" style={{ color: titleColor }}>
+          {theme === 'dark' ? 'fish' : '最近查阅'}
+        </div>
+        <div className="mt-3 text-[12.5px] leading-[1.8]" style={{ color: subColor }}>
+          面板与页面共用一套色值，深浅主题都成立。
+        </div>
+      </div>
+      <MobileDevtools
+        enabled
+        portal={false}
+        lockScroll={false}
+        storageKey={`theme-${theme}`}
+        style={
+          theme === 'light'
+            ? { '--rmd-bg': '#ffffff', '--rmd-text': '#111827', '--rmd-accent': '#2563eb' }
+            : undefined
+        }
+      />
+    </div>
+  </div>
+);
+
+export default () => (
+  <div className="flex w-full max-w-[600px] flex-wrap justify-center gap-6">
+    {page('#0d1017', '#f5f7fb', '#7f8ba0', '深色（默认）', 'dark')}
+    {page('#f6f7fb', '#1f2430', '#8a93a6', '浅色（覆盖三个变量）', 'light')}
+  </div>
+);
+```
+
+对应的覆盖写法：
+
+```css
+.react-mobile-devtools {
+  --rmd-bg: #ffffff;
+  --rmd-text: #111827;
+  --rmd-accent: #2563eb;
+}
+```
+
+也可以只用 `style` prop 影响单个实例，不污染全局：
+
+```tsx
+<MobileDevtools style={{ '--rmd-bg': '#ffffff', '--rmd-text': '#111827' }} />
+```
+
+## 位置与动效
+
+| 想改的事 | 做法 |
+| --- | --- |
+| 入口上移，避开业务 tabbar | `--rmd-fab-bottom: 72px`，会自动叠加 `env(safe-area-inset-bottom)` |
+| 面板圆角更小/更大 | `--rmd-radius` |
+| 动画更快更干脆 | `--rmd-duration: 320ms`；列表错峰跟着变，不用单独配 |
+| 完全关掉动画 | 系统的「减弱动态效果」开关会被自动尊重；也可以在业务样式里把 `transition-duration` 压到 0 |
+
+## 从旧版本升级的变量映射
+
+早先版本变量更多，现在都收敛或删掉了：
+
+| 旧变量 | 现在 |
+| --- | --- |
+| `--rmd-sheet-bg` | `--rmd-bg` |
+| `--rmd-sheet-radius` | `--rmd-radius` |
+| `--rmd-sheet-duration` | `--rmd-duration` |
+| `--rmd-fab-color` | `--rmd-text` |
+| `--rmd-sheet-bg-end`、`--rmd-fab-bg-end` | 删除（不再用渐变） |
+| `--rmd-border`、`--rmd-text-muted`、`--rmd-text-faint` | 由 `--rmd-text` 派生；需要细调可覆盖内部的 `--rmd-line` / `--rmd-muted` |
+| `--rmd-icon-bg`、`--rmd-icon-color` | 删除（操作项图标就是 emoji） |
+| `--rmd-stagger`、`--rmd-stagger-base` | 删除（按 `--rmd-duration` 换算） |
+| `--rmd-fab-size`、`--rmd-fab-right`、`--rmd-sheet-max-width` | 删除（写死 54px / 20px / 560px） |

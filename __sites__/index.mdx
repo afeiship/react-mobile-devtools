@@ -1,23 +1,62 @@
 ---
-overview: true
 title: 介绍
 ---
 
+import { MobileDevtools } from '@jswork/react-mobile-devtools';
+
 # react-mobile-devtools
 
-Mobile React debug sheet with copy-link, hard reload, and entry toggle.
+真机上调页面，最烦的从来不是看报错，而是**复制一个带 hash 的链接、清一次缓存、把误关的调试入口找回来**。这个组件把这三件事做成一颗悬浮按钮加一块底部面板，生产环境默认不出现，带一次 `?devtools=1` 才亮。
 
-在连不上电脑、开不了 vConsole 的手机真机或内嵌 WebView 里，右下角悬浮一个虫子按钮，点开是一块底部面板，完成最常用的三件事：**复制当前链接**、**复制去掉调试参数的干净链接**、**清掉内存态重新挂载**，再附带一个「隐藏入口」。
+<div className="mt-6 mb-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-8">
 
-- 入口状态由 URL 参数与 `localStorage` 决定：地址带上 `?devtools` 即开启并记住到本机；点「隐藏入口」即收起并清掉标记。
-- 悬浮入口默认落在右下角，自动避开刘海与底部安全区；面板从底部弹出，带遮罩、滚动锁定与复制提示。
-- 内置三项操作开箱即用；需要别的调试动作时用 `items` 整体替换，图标直接写 emoji、文案内置中文。
+<div className="min-w-0 flex-1">
 
-## 安装
+<div className="mb-5 flex flex-wrap gap-2 text-[12px]">
+<span className="rounded-full bg-[#eef2ff] px-3 py-1 font-medium text-[#4f46e5]">React 18 / 19</span>
+<span className="rounded-full bg-[#ecfdf5] px-3 py-1 font-medium text-[#047857]">9.8 kB gzip</span>
+<span className="rounded-full bg-[#fff7ed] px-3 py-1 font-medium text-[#c2410c]">零依赖</span>
+<span className="rounded-full bg-[#f1f5f9] px-3 py-1 font-medium text-[#475569]">无 i18n / 无图标库</span>
+</div>
 
-```bash
-pnpm add @jswork/react-mobile-devtools
-```
+<div className="mb-5 rounded-xl border border-[#e6eaf2] bg-[#f7f8fc] px-3.5 py-2.5 font-mono text-[12px] text-[#232a38] whitespace-nowrap overflow-x-auto">
+<span className="select-none text-[#9aa4b8]">$ </span>pnpm add @jswork/react-mobile-devtools
+</div>
+
+<div className="flex flex-wrap items-center gap-3 text-[13px] font-medium">
+<a className="rounded-xl bg-[#1f2430] px-4 py-2 text-white no-underline hover:text-white" href="/getting-started">快速开始 →</a>
+<a className="rounded-xl border border-[#dfe4ee] px-4 py-2 text-[#232a38] no-underline hover:border-[#8db0ff]" href="/examples">看示例</a>
+<a className="rounded-xl border border-[#dfe4ee] px-4 py-2 text-[#232a38] no-underline hover:border-[#8db0ff]" href="/styling">样式变量</a>
+</div>
+
+<div className="mt-4 text-[12.5px] leading-[1.8] text-[#7a8497]">
+右边是真实组件，不是截图：面板已经打开，可以点 ✕、点遮罩或下拉把手关掉，再点右下角虫子打开。
+</div>
+
+</div>
+
+<div className="mx-auto w-[280px] max-w-full flex-none">
+
+<div className="relative h-[560px] w-full overflow-hidden rounded-[30px] bg-[#f5f6fa] [transform:translateZ(0)] shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
+
+<div className="px-4 pt-6">
+<div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-[11.5px] text-[#9aa4b8] shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
+<span>🔍</span> <span>搜索单词、例句</span>
+</div>
+<div className="mt-5 text-[30px] font-bold leading-none text-[#1b2130]">fish</div>
+<div className="mt-2 text-[11.5px] text-[#7a8497]">/fɪʃ/ · noun</div>
+<div className="mt-4 text-[12.5px] leading-[1.9] text-[#3d4657]">
+生活在水中的脊椎动物，用鳃呼吸，以鳍游动。
+</div>
+</div>
+
+<MobileDevtools enabled defaultOpen portal={false} lockScroll={false} storageKey="homework.devtools" />
+
+</div>
+
+</div>
+
+</div>
 
 ## 最小用法
 
@@ -35,38 +74,70 @@ export default function App() {
 }
 ```
 
-在手机浏览器或 App 的 WebView 里打开 `https://your.site/?devtools=1`，右下角会出现悬浮的虫子按钮；点开就是调试面板。
+挂到应用最外层即可，样式只引一次。手机打开 `https://your.site/?devtools=1`，入口就会出现并记住到这台设备。
 
-## 入口规则
+## 为什么需要它
 
-| 条件 | 行为 |
-| --- | --- |
-| URL 带 `?devtools`、`?devtools=1` 或 `?devtools=true` | 显示入口，并把 `localStorage.devtools` 写成 `1` |
-| URL 带 `?devtools=0` 或 `?devtools=false` | 不开启入口，也不写存储 |
-| URL 不带参数，但 `localStorage.devtools` 为 `1` | 显示入口，后续整站访问都带着悬浮按钮 |
-| 点击「隐藏入口」 | 移除 `localStorage.devtools` 并隐藏入口；当前页仍带参数，刷新或重新带参数即恢复 |
-| 传入 `enabled` | 跳过上面所有判断，直接按 `enabled` 显示或隐藏 |
+手机上出了问题，常见的三条路都有代价：接数据线开 Safari Inspector 要一台 Mac、装 vConsole 要改构建、让用户自己截图又拿不到页面状态。而这个组件只需要一个 URL 参数：
+
+- **入口自己记住**：`?devtools=1` 一次，之后整站访问都带着按钮；点「隐藏入口」才清掉。
+- **复制的是真相**：`location.href` 原样复制，含 hash 与全部查询参数；另有一个「复制干净链接」，删掉 `devtools` 参数后发给别人。
+- **刷新即重挂载**：不用翻设置清缓存，`location.reload()` 清掉当前页面内存态。
+- **不打扰业务**：Portal 挂到 `body`，不受父级 `transform` 与堆叠上下文影响；打开面板时锁滚动，关掉即恢复。
 
 ## 内置操作
 
 | 操作 | 行为 |
 | --- | --- |
-| 复制当前页面 URL | 原样复制 `location.href`，含 hash 与全部参数 |
-| 复制干净链接 | 删掉触发参数，保留其余查询参数与 hash，适合发给别人 |
-| 刷新页面 | 关闭面板并 `location.reload()`，清掉页面内存态 |
-| 隐藏入口 | 移除存储标记并收起悬浮入口 |
+| 📋 复制当前页面 URL | 原样复制 `location.href`，含 hash 与全部参数 |
+| 🔗 复制干净链接 | 删掉触发参数，保留其余查询参数与 hash，适合发给别人 |
+| 🔄 刷新页面 | 关闭面板并 `location.reload()`，清掉页面内存态 |
+| 隐藏入口 | 移除 `localStorage` 标记并收起悬浮入口 |
+
+需要别的调试动作时，`items` 整体替换这三项，图标直接写 emoji。
+
+## 下一步
+
+<div className="not-prose mt-4 grid gap-3 sm:grid-cols-2">
+
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/getting-started">
+<strong className="block text-[14px] text-[#1f2430]">快速开始</strong>
+<span className="text-[12.5px] text-[#7a8497]">安装、接入、在手机上打开、上线前检查清单</span>
+</a>
+
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/examples">
+<strong className="block text-[14px] text-[#1f2430]">示例</strong>
+<span className="text-[12.5px] text-[#7a8497]">浅色列表页、深色阅读页、自定义 items</span>
+</a>
+
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/api">
+<strong className="block text-[14px] text-[#1f2430]">API</strong>
+<span className="text-[12.5px] text-[#7a8497]">全部 props、item 结构、工具函数 playground</span>
+</a>
+
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/styling">
+<strong className="block text-[14px] text-[#1f2430]">样式与主题</strong>
+<span className="text-[12.5px] text-[#7a8497]">7 个变量、深浅两套配色、旧变量映射</span>
+</a>
+
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/faq">
+<strong className="block text-[14px] text-[#1f2430]">FAQ 与坑位</strong>
+<span className="text-[12.5px] text-[#7a8497]">入口不出现、复制失败、hash 路由、iOS 安全区</span>
+</a>
+
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="https://github.com/afeiship/react-mobile-devtools">
+<strong className="block text-[14px] text-[#1f2430]">GitHub</strong>
+<span className="text-[12.5px] text-[#7a8497]">源码、issue、更新日志</span>
+</a>
+
+</div>
 
 ## 本地开发
 
 ```bash
 pnpm install
-pnpm dev          # 起文档站（改 src 即时热更新，默认端口 4321）
-pnpm test         # 跑测试
+pnpm dev          # 起文档站（改 src 即时热更新，固定端口 4321）
+pnpm test         # Rstest + Testing Library
 pnpm build        # 构建库到 dist/
 pnpm docs:build   # 构建静态文档站到 doc_build/
-pnpm docs:preview # 本地预览构建产物（默认端口 4321）
 ```
-
-## 组件文档
-
-- [MobileDevtools](/mobile-devtools)：可交互示例、全部 props 与 CSS 变量。
