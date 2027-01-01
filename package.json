@@ -1,6 +1,6 @@
 {
   "name": "@jswork/react-mobile-devtools",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "Mobile React debug sheet with copy-link, hard reload, and entry toggle.",
   "license": "MIT",
