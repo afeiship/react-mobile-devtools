@@ -140,15 +140,24 @@
   box-shadow: 0 -16px 40px rgba(2, 5, 10, 0.45);
   transform: translateY(100%);
   visibility: hidden;
+  /* 关闭时整体淡出：面板顶部投影会随 opacity 一起消失，避免在 overflow:hidden
+     的手机框预览里面板本体被裁走后，阴影留在底部直到 visibility 瞬间切换 */
+  opacity: 0;
+  pointer-events: none;
   will-change: transform;
   transition:
     transform var(--rmd-duration) var(--rmd-ease),
+    opacity calc(var(--rmd-duration) * 0.58) ease-in
+      calc(var(--rmd-duration) * 0.25),
     visibility 0s linear var(--rmd-duration);
 }
 
 .react-mobile-devtools[data-state='open'] .react-mobile-devtools__sheet {
   transform: translateY(0);
   visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  /* 打开不做 opacity 淡入，保持上滑 + 列表错峰入场；这里不写 opacity 过渡 */
   transition:
     transform var(--rmd-duration) var(--rmd-ease),
     visibility 0s linear 0s;
