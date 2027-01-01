@@ -3,6 +3,9 @@ title: 介绍
 ---
 
 import { MobileDevtools } from '@jswork/react-mobile-devtools';
+// 手写的原生 <a> 不会被 Rspress 自动补 base，部署到 GitHub Pages 项目页（/react-mobile-devtools/）
+// 时必须用 withBase 包一层，否则会跳到站点根路径导致 404
+import { withBase } from '@rspress/core/runtime';
 
 # react-mobile-devtools
 
@@ -24,9 +27,9 @@ import { MobileDevtools } from '@jswork/react-mobile-devtools';
 </div>
 
 <div className="flex flex-wrap items-center gap-3 text-[13px] font-medium">
-<a className="rounded-xl bg-[#1f2430] px-4 py-2 text-white no-underline hover:text-white" href="/getting-started">快速开始 →</a>
-<a className="rounded-xl border border-[#dfe4ee] px-4 py-2 text-[#232a38] no-underline hover:border-[#8db0ff]" href="/examples">看示例</a>
-<a className="rounded-xl border border-[#dfe4ee] px-4 py-2 text-[#232a38] no-underline hover:border-[#8db0ff]" href="/styling">样式变量</a>
+<a className="rounded-xl bg-[#1f2430] px-4 py-2 text-white no-underline hover:text-white" href={withBase('/getting-started')}>快速开始 →</a>
+<a className="rounded-xl border border-[#dfe4ee] px-4 py-2 text-[#232a38] no-underline hover:border-[#8db0ff]" href={withBase('/examples')}>看示例</a>
+<a className="rounded-xl border border-[#dfe4ee] px-4 py-2 text-[#232a38] no-underline hover:border-[#8db0ff]" href={withBase('/styling')}>样式变量</a>
 </div>
 
 <div className="mt-4 text-[12.5px] leading-[1.8] text-[#7a8497]">
@@ -100,27 +103,27 @@ export default function App() {
 
 <div className="not-prose mt-4 grid gap-3 sm:grid-cols-2">
 
-<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/getting-started">
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href={withBase('/getting-started')}>
 <strong className="block text-[14px] text-[#1f2430]">快速开始</strong>
 <span className="text-[12.5px] text-[#7a8497]">安装、接入、在手机上打开、上线前检查清单</span>
 </a>
 
-<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/examples">
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href={withBase('/examples')}>
 <strong className="block text-[14px] text-[#1f2430]">示例</strong>
 <span className="text-[12.5px] text-[#7a8497]">浅色列表页、深色阅读页、自定义 items</span>
 </a>
 
-<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/api">
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href={withBase('/api')}>
 <strong className="block text-[14px] text-[#1f2430]">API</strong>
 <span className="text-[12.5px] text-[#7a8497]">全部 props、item 结构、工具函数 playground</span>
 </a>
 
-<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/styling">
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href={withBase('/styling')}>
 <strong className="block text-[14px] text-[#1f2430]">样式与主题</strong>
 <span className="text-[12.5px] text-[#7a8497]">7 个变量、深浅两套配色、旧变量映射</span>
 </a>
 
-<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href="/faq">
+<a className="rounded-2xl border border-[#e6eaf2] p-4 no-underline hover:border-[#8db0ff]" href={withBase('/faq')}>
 <strong className="block text-[14px] text-[#1f2430]">FAQ 与坑位</strong>
 <span className="text-[12.5px] text-[#7a8497]">入口不出现、复制失败、hash 路由、iOS 安全区</span>
 </a>
